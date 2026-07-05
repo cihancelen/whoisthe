@@ -74,9 +74,17 @@ Asset stratejisi: **sıfır binary** — portreler baş harf + hue ile prosedür
 inline SVG, harita JSON koordinatlarından çizilir. `image` alanları formatta hazır;
 gerçek görseller geldiğinde içerik tarafından devreye girer.
 
-## 9. Bilinçli ertelemeler (Sprint 1 kapsamı dışı)
+## 9. Suçlama mekaniği
 
-- Çözüm/suçlama mekaniği (`solution` verisi formatta mevcut)
+Suçlama ekranı hüküm vermez; `accusation/submit` aksiyonu gönderir, doğruluğu
+`CaseStore` çözüm verisiyle karşılaştırarak karara bağlar. Gerekçe: (1) hüküm mantığı
+motorda kaldığı için online oturumda tüm oyuncular aynı otoriter akıştan geçer,
+(2) UI hile yüzeyi oluşturmaz, (3) denemeler state'e loglanır → kayıt/istatistik bedava.
+Yumuşak kapı: en az bir sorgu tamamlanmadan suçlama açılmaz (erken spam'i engeller,
+içerik ekipleri isterse ileride `Condition` tabanlı kapıya taşınabilir).
+
+## 10. Bilinçli ertelemeler
+
 - Gerçek ağ katmanı (arayüz hazır: `Transport`)
 - Sıra tabanlı local multiplayer UI (aksiyonlarda `by: playerId` alanı hazır)
 - Ses/müzik, gerçek görsel assetler

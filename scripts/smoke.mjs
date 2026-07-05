@@ -81,6 +81,11 @@ await clickText('.dialogue-choice', 'kamera var mı');
 await sleep(400);
 await shot('dialogue-cctv');
 const cctvToast = await page.evaluate(() => document.body.textContent.includes('Kamera Kaydı'));
+// Sorguyu tamamla (dialogue/complete -> suçlama kapısı açılır)
+await clickText('.dialogue-choice', 'Devam et');
+await clickText('.dialogue-choice', 'Sorguyu bitir');
+await clickText('.dialogue-choices .btn', 'Sorguyu Bitir');
+await page.waitForSelector('.person-item', { timeout: 5000 });
 
 // Zaman çizelgesi
 await clickText('.case-nav__tab', 'Zaman');
@@ -139,6 +144,39 @@ await sleep(400);
 const pinsAfterResume = await page.evaluate(() => document.querySelectorAll('.board-pin').length);
 await shot('board-resume');
 
-console.log(JSON.stringify({ pillUnlocked, cctvToast, pinCount, stringCount, continueEnabled, pinsAfterResume, errors }, null, 2));
+// Suçlama akışı: önce yanlış suçlama (ret beklenir), sonra doğru (Ferda)
+await clickText('.case-nav__tab', 'Masa');
+await page.waitForSelector('.desk', { timeout: 5000 });
+await clickText('.desk-item--accuse', 'Suçlama');
+await page.waitForSelector('.accuse', { timeout: 5000 });
+await shot('accuse-form');
+await clickText('.accuse-suspect', 'Emre Tan');
+await clickText('.accuse-evidence', 'Viski');
+await clickText('.accuse-evidence', 'Otopsi');
+await clickText('.accuse__submit', 'Savcıya Sun');
+await sleep(300);
+await clickText('.accuse-confirm .btn--primary', 'Onayla');
+await sleep(400);
+const failShown = await page.evaluate(() => document.body.textContent.includes('İddianame Reddedildi'));
+await shot('accuse-fail');
+await clickText('.accuse-result .btn', 'Soruşturmaya Dön');
+await sleep(300);
+await clickText('.accuse-suspect', 'Ferda Aksoy');
+await clickText('.accuse-evidence', 'Kamera');
+await clickText('.accuse-evidence', 'Viski');
+await clickText('.accuse__submit', 'Savcıya Sun');
+await sleep(300);
+await clickText('.accuse-confirm .btn--primary', 'Onayla');
+await sleep(400);
+const solvedShown = await page.evaluate(() => document.body.textContent.includes('Vaka Kapandı'));
+const explanationShown = await page.evaluate(() => document.body.textContent.includes('Olayın Aslı'));
+await shot('accuse-success');
+// masada çözüldü bandı
+await clickText('.case-nav__tab', 'Masa');
+await sleep(400);
+const solvedBanner = await page.evaluate(() => Boolean(document.querySelector('.desk-solved')));
+await shot('dashboard-solved');
+
+console.log(JSON.stringify({ pillUnlocked, cctvToast, pinCount, stringCount, continueEnabled, pinsAfterResume, failShown, solvedShown, explanationShown, solvedBanner, errors }, null, 2));
 await browser.close();
 process.exit(errors.length ? 1 : 0);

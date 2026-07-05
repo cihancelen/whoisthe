@@ -33,6 +33,11 @@ export const SAVE = {
   DEBOUNCE_MS: 400,
 } as const;
 
+export const ACCUSATION = {
+  MIN_EVIDENCE: 2,
+  MAX_EVIDENCE: 5,
+} as const;
+
 export const UI = {
   TOAST_DURATION_MS: 3800,
   SCREEN_TRANSITION_MS: 240,

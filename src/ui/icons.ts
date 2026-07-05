@@ -31,6 +31,7 @@ export const ICONS = {
   link: '<path d="M9.5 14.5 14.5 9.5"/><path d="M11 6.5 13 4.5a4 4 0 0 1 5.7 5.7L16.5 12M7.5 12l-2.2 2.2a4 4 0 0 0 5.7 5.7l2-2"/>',
   wifi: '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.7 16a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/>',
   save: '<path d="M5 3.5h11L20.5 8v12a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5v-16a.5.5 0 0 1 .5-.5z"/><path d="M8 3.5V9h7V3.5M8 20v-6h8v6"/>',
+  gavel: '<path d="M13.5 4.5 19.5 10.5M11 7 17 13M15.5 2.5l6 6M12.75 5.25 4 14l2.5 2.5 8.75-8.75"/><path d="M3 21h10"/>',
 } as const;
 
 export type IconName = keyof typeof ICONS;

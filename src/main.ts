@@ -35,6 +35,7 @@ import { TimelineScreen } from './ui/screens/TimelineScreen';
 import { PeopleScreen } from './ui/screens/PeopleScreen';
 import { DialogueScreen } from './ui/screens/DialogueScreen';
 import { NotebookScreen } from './ui/screens/NotebookScreen';
+import { AccusationScreen } from './ui/screens/AccusationScreen';
 
 function boot(): void {
   const root = document.getElementById('app');
@@ -110,6 +111,7 @@ function boot(): void {
   screens.register('people', () => new PeopleScreen(ctx));
   screens.register('dialogue', () => new DialogueScreen(ctx));
   screens.register('notebook', () => new NotebookScreen(ctx));
+  screens.register('accuse', () => new AccusationScreen(ctx));
 
   screens.navigate('main-menu');
 }

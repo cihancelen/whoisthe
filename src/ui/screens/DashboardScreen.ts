@@ -137,12 +137,37 @@ export class DashboardScreen extends CaseScreen {
         el('div', { class: 'desk-item__title', text: i18n.t('desk.map') }),
         el('div', { class: 'desk-item__count', text: `${caseData.locations.length}` }),
       ),
+      el(
+        'button',
+        { class: 'desk-item desk-item--accuse', onClick: () => this.ctx.screens.navigate('accuse') },
+        el('div', { class: 'desk-item__icon' }, svgIcon(ICONS.gavel, 24)),
+        el('div', { class: 'desk-item__title', text: i18n.t('accuse.deskTitle') }),
+        el('div', {
+          class: 'desk-item__count',
+          text: state.accusation.solved ? i18n.t('accuse.solvedBadge') : i18n.t('accuse.deskHint'),
+        }),
+      ),
     );
+
+    const solvedBanner = state.accusation.solved
+      ? el(
+          'div',
+          { class: 'desk-solved' },
+          svgIcon(ICONS.check, 18),
+          el('span', { text: i18n.t('accuse.successTitle') }),
+          el('button', {
+            class: 'btn btn--ghost',
+            text: i18n.t('accuse.explanation'),
+            onClick: () => this.ctx.screens.navigate('accuse'),
+          }),
+        )
+      : null;
 
     this.content.append(
       el(
         'div',
         { class: 'desk' },
+        solvedBanner,
         el(
           'div',
           { class: 'desk__intro paper-card paper-card--folder' },

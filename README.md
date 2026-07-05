@@ -24,6 +24,7 @@ npm run test:smoke # dev server açıkken uçtan uca duman testi (Chrome gerekir
 - **Character Screen** — profiller, ilişkiler, ifadeler, sırlar
 - **Dialogue** — JSON tabanlı sorgu ağacı; koşullu seçenekler, delil açan cevaplar
 - **Notebook** — serbest notlar, panoya sabitlenebilir
+- **Suçlama** — katil + kilit delil seçimi, savcı hükmü, iddianame gücü skoru, deneme geçmişi
 - **Save** — her aksiyon otomatik kaydedilir; masa bıraktığın gibi geri gelir
 - **Localization** — TR/EN arayüz + çok dilli içerik formatı
 
@@ -57,6 +58,5 @@ public/
 ## Yol haritası
 
 - **Multiplayer** — aksiyon tabanlı mimari hazır; ağ katmanı (oda/relay) sonraki sprint
-- **Çözüm mekaniği** — suçlama ekranı, `solution` verisi zaten formatta
 - **AI destekli NPC** — DialogueNode sözleşmesini üreten herhangi bir kaynak takılabilir
 - **Platformlar** — Steam (Electron/Tauri), mobil (Capacitor); veri katmanı motor-bağımsız

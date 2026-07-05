@@ -34,6 +34,8 @@ export class CaseStore {
     public readonly caseData: CaseData,
     private state: CaseRuntimeState,
   ) {
+    // Eski sürüm kayıtları: sonradan eklenen alanları tamamla (mikro-migrasyon).
+    this.state.accusation ??= { attempts: [], solved: false };
     // Kayıttan dönerken içerik güncellenmiş olabilir; kilitleri yeniden değerlendir.
     this.evaluateUnlocks();
   }
@@ -139,6 +141,18 @@ export class CaseStore {
       case 'dialogue/complete': {
         const progress = (s.dialogues[action.characterId] ??= { visitedNodes: [], completed: false });
         progress.completed = true;
+        break;
+      }
+      case 'accusation/submit': {
+        if (s.accusation.solved) break;
+        const correct = action.culpritId === this.caseData.solution.culpritId;
+        s.accusation.attempts.push({
+          culpritId: action.culpritId,
+          evidenceIds: [...action.evidenceIds],
+          correct,
+          at: Date.now(),
+        });
+        if (correct) s.accusation.solved = true;
         break;
       }
     }

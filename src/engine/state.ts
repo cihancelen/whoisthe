@@ -45,6 +45,18 @@ export interface BoardView {
   scale: number;
 }
 
+export interface AccusationAttempt {
+  culpritId: string;
+  evidenceIds: string[];
+  correct: boolean;
+  at: number;
+}
+
+export interface AccusationState {
+  attempts: AccusationAttempt[];
+  solved: boolean;
+}
+
 export interface CaseRuntimeState {
   caseId: string;
   startedAt: number;
@@ -63,6 +75,7 @@ export interface CaseRuntimeState {
   timeline: Record<string, number>;
   notes: Note[];
   dialogues: Record<string, DialogueProgress>;
+  accusation: AccusationState;
 }
 
 export function createInitialState(caseId: string, now: number): CaseRuntimeState {
@@ -79,6 +92,7 @@ export function createInitialState(caseId: string, now: number): CaseRuntimeStat
     timeline: {},
     notes: [],
     dialogues: {},
+    accusation: { attempts: [], solved: false },
   };
 }
 
@@ -110,6 +124,7 @@ export type GameAction = BaseAction &
     | { type: 'notebook/remove'; noteId: string }
     | { type: 'dialogue/visit'; characterId: string; nodeId: string }
     | { type: 'dialogue/complete'; characterId: string }
+    | { type: 'accusation/submit'; culpritId: string; evidenceIds: string[] }
   );
 
 let idCounter = 0;
