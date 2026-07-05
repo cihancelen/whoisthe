@@ -1,0 +1,93 @@
+{
+  "characterId": "nadir",
+  "start": "intro",
+  "nodes": [
+    {
+      "id": "intro",
+      "speaker": "narrator",
+      "text": {
+        "tr": "Nadir Soylu dimdik duruyor; otuz yılın refleksiyle ceketinin düğmesini ilikliyor. Sesi alçak, ölçülü.",
+        "en": "Nadir Soylu stands ramrod straight, buttoning his jacket with thirty years of reflex. His voice is low, measured."
+      },
+      "choices": [{ "id": "c1", "text": { "tr": "Sorguya başla", "en": "Begin the interview" }, "next": "hub" }]
+    },
+    {
+      "id": "hub",
+      "text": {
+        "tr": "\"Bu evde olan her şeyden ben sorumluyum, dedektif. Sorularınızı buyurun.\"",
+        "en": "\"I am responsible for everything that happens in this house, detective. Your questions, please.\""
+      },
+      "choices": [
+        { "id": "h1", "text": { "tr": "Cesedi sen buldun. Anlat.", "en": "You found the body. Tell me." }, "next": "body-found" },
+        { "id": "h2", "text": { "tr": "Konakta kamera var mı?", "en": "Are there cameras in the manor?" }, "next": "cctv-reveal" },
+        { "id": "h3", "text": { "tr": "Selim seninle nasıldı?", "en": "How did Selim treat you?" }, "next": "treatment" },
+        {
+          "id": "h4",
+          "text": { "tr": "Bu imzasız notu sen mi yazdın?", "en": "Did you write this unsigned note?" },
+          "next": "letter-press",
+          "requires": { "type": "evidence-examined", "evidenceId": "ev-threat-letter" }
+        },
+        { "id": "h9", "text": { "tr": "(Sorguyu bitir)", "en": "(End the interview)" }, "next": "farewell" }
+      ]
+    },
+    {
+      "id": "body-found",
+      "text": {
+        "tr": "\"22:10'da kahvesini götürdüm. Kapıyı iki kez tıklattım — cevap yok. Girdiğimde koltuğunda geriye yaslanmıştı. Önce uyuyor sandım. Sonra kadehi gördüm, yerdeki kalemi... Otuz yıldır bu evdeyim. O odada bir yanlışlık olduğunu kokusundan anlarım.\"",
+        "en": "\"I brought his coffee at 22:10. Knocked twice — no answer. Inside, he was slumped back in his chair. I thought he was asleep. Then I saw the glass, the pen on the floor... Thirty years in this house. I can smell when a room is wrong.\""
+      },
+      "choices": [{ "id": "b1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "cctv-reveal",
+      "text": {
+        "tr": "\"Selim Bey üst kat koridoruna geçen yıl kamera taktırdı — koleksiyon sigortası şart koştu. Kayıt cihazı kilerdedir. Anahtar bende... Buyurun. Umarım içinde görmek istemediğiniz kimse yoktur.\"",
+        "en": "\"Mr. Selim had a camera installed in the upstairs corridor last year — the collection's insurers demanded it. The recorder is in the pantry. I hold the key... Here. I hope there is no one on it you'd rather not see.\""
+      },
+      "choices": [{ "id": "cc1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "treatment",
+      "text": {
+        "tr": "\"Beyefendi... zor bir insandı son zamanlarda. Sesini yükseltti, iki kez davetlilerin önünde. Otuz yıl, dedektif. Otuz yıl bir adama katlanmayı da öğretir, onu tanımayı da.\"",
+        "en": "\"The master was... a difficult man of late. He raised his voice, twice in front of guests. Thirty years, detective. Thirty years teach you to endure a man — and to know him.\""
+      },
+      "choices": [
+        { "id": "tr1", "text": { "tr": "Katlanmak mı? Neye katlandın?", "en": "Endure? Endure what?" }, "next": "treatment-press" },
+        { "id": "tr2", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }
+      ]
+    },
+    {
+      "id": "treatment-press",
+      "text": {
+        "tr": "Bir an duraksıyor. \"Her evin eski hikâyeleri vardır. Benimkiler Selim Bey'le birlikte gömüldü.\" Gözlerini kaçırıyor — ilk kez.",
+        "en": "He hesitates. \"Every house has its old stories. Mine were buried with Mr. Selim.\" He looks away — for the first time."
+      },
+      "choices": [{ "id": "tp1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "letter-press",
+      "text": {
+        "tr": "Not'u görünce omuzları çöküyor. \"...Daktilo. Elbette. Evet, dedektif. Ben yazdım. Selim Bey'in yıllar önce gümrükten 'usulsüz' geçen bir koleksiyonunu biliyorum. Emekliliğim yoktu, birikimim yoktu. Sustum, otuz yıl. Bir kez — bir kez! — bedelini istedim. Ama zehir? Hayır. Ben onu öldürseydim, yüzüne bakarak yapardım.\"",
+        "en": "His shoulders sink at the sight of the note. \"...The typewriter. Of course. Yes, detective. I wrote it. I know of a collection Mr. Selim moved through customs 'irregularly' years ago. I had no pension, no savings. I kept silent for thirty years. Once — once! — I asked for the price. But poison? No. If I had killed him, I would have done it looking him in the eye.\""
+      },
+      "choices": [{ "id": "lp1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "letter-confess" }]
+    },
+    {
+      "id": "letter-confess",
+      "text": {
+        "tr": "\"Bunu kayda geçirin: şantaj suçumu kabul ediyorum. Cinayeti değil. O gece tepsiyi hazırladım ve mutfaktan bir daha çıkmadım — Aslı doğrular.\"",
+        "en": "\"Put this on the record: I confess to the blackmail. Not to the murder. That night I prepared the tray and never left the kitchen again — Aslı will confirm it.\""
+      },
+      "choices": [{ "id": "lc1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "farewell",
+      "text": {
+        "tr": "\"Bu ev artık dul, dedektif. Katilini bulun — kim olursa olsun.\"",
+        "en": "\"This house is a widow now, detective. Find its killer — whoever it turns out to be.\""
+      },
+      "choices": []
+    }
+  ]
+}

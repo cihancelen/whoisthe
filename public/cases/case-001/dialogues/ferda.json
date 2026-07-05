@@ -1,0 +1,80 @@
+{
+  "characterId": "ferda",
+  "start": "intro",
+  "nodes": [
+    {
+      "id": "intro",
+      "speaker": "narrator",
+      "text": {
+        "tr": "Ferda Aksoy bacak bacak üstüne atmış, telefonunu ters çevirip masaya bırakıyor. \"Yirmi dakikam var,\" diyor gülümseyerek. Gülümseme gözlerine ulaşmıyor.",
+        "en": "Ferda Aksoy crosses her legs, flips her phone face-down on the table. \"I have twenty minutes,\" she smiles. The smile never reaches her eyes."
+      },
+      "choices": [{ "id": "c1", "text": { "tr": "Sorguya başla", "en": "Begin the interview" }, "next": "hub" }]
+    },
+    {
+      "id": "hub",
+      "text": {
+        "tr": "\"Selim'in ölümü benim için de yıkım, dedektif. On beş yıllık ortağımdı. Sorun — ama vaktimizi verimli kullanalım.\"",
+        "en": "\"Selim's death is a blow to me too, detective. Fifteen years of partnership. Ask — but let's use our time efficiently.\""
+      },
+      "choices": [
+        { "id": "h1", "text": { "tr": "Gece kaçta ayrıldın?", "en": "What time did you leave?" }, "next": "alibi" },
+        { "id": "h2", "text": { "tr": "19:45'te Selim'le tartışmışsınız.", "en": "You argued with Selim at 19:45." }, "next": "argument-deny", "requires": { "type": "dialogue-node", "characterId": "asli", "nodeId": "argument-reveal" } },
+        { "id": "h3", "text": { "tr": "Galeri defterindeki 2,4 milyon nerede?", "en": "Where is the ledger's missing 2.4 million?" }, "next": "ledger-deny", "requires": { "type": "evidence-examined", "evidenceId": "ev-ledger" } },
+        { "id": "h4", "text": { "tr": "Kamera seni 21:34'te odanın kapısında gösteriyor.", "en": "The camera shows you at his door at 21:34." }, "next": "cctv-confront", "requires": { "type": "evidence-examined", "evidenceId": "ev-cctv" } },
+        { "id": "h9", "text": { "tr": "(Sorguyu bitir)", "en": "(End the interview)" }, "next": "farewell" }
+      ]
+    },
+    {
+      "id": "alibi",
+      "text": {
+        "tr": "\"Dokuzda çıktım. Sabah 6:40 İstanbul uçuşum vardı — art fuarı. Vale arabamı getirdi, eve gittim, bavul hazırladım. Uçağa binemedim tabii; geceyi burada, sizin sorularınızla geçiriyorum.\"",
+        "en": "\"I left at nine. I had a 6:40 flight to Istanbul — an art fair. The valet brought my car, I went home, packed. Never made the flight, of course; I'm spending the night here with your questions.\""
+      },
+      "choices": [{ "id": "a1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "argument-deny",
+      "text": {
+        "tr": "\"Tartışma değil, görüş ayrılığıydı. Selim son aylarda evhamlıydı — her rakamda hayalet görüyordu. Ona denetim raporlarını gösterdim, sakinleşti. Kışlık bahçede ses yükseldi, doğru. Sesi yükselten bendim, çünkü bana 'hırsız' demenin ne demek olduğunu bilmesini istedim.\"",
+        "en": "\"Not an argument — a difference of opinion. Selim had grown paranoid, seeing ghosts in every figure. I showed him the audit reports; he calmed down. Voices rose in the winter garden, true. Mine rose, because I wanted him to understand what it means to call me a 'thief'.\""
+      },
+      "choices": [{ "id": "ad1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "ledger-deny",
+      "text": {
+        "tr": "\"O defter Selim'in el hesabı — resmi kayıt değil. 2,4 milyon 'eksik' değil; üç yıla yayılmış restorasyon ve nakliye giderleri. 'F' harfine gelince...\" Bir an duruyor. \"Fuarlar. Fuar bütçeleri. Mali müşavirimle görüşün, hepsi açıklanır.\"",
+        "en": "\"That ledger is Selim's private tally — not the official record. The 2.4 million isn't 'missing'; it's restoration and shipping costs spread over three years. As for the letter 'F'...\" A beat. \"Fairs. Fair budgets. Speak to my accountant, it all reconciles.\""
+      },
+      "choices": [{ "id": "ld1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "cctv-confront",
+      "text": {
+        "tr": "İlk kez bir sessizlik. Telefonuna uzanıyor, vazgeçiyor. \"...Demek kilerdeki kayıtlara ulaştınız.\" Sesi hâlâ düz, ama parmakları masanın kenarını kavramış. \"Evet. Döndüm. Selim'e veda etmek istedim — on beş yıl, dedektif. Kapıya kadar gittim, tepsiyi koridordaki konsolda buldum, içeri bıraktım. Konuşmadık bile. Çıktım, arabama bindim.\"",
+        "en": "Silence, for the first time. She reaches for her phone, thinks better of it. \"...So you found the pantry recordings.\" Her voice stays flat, but her fingers grip the table's edge. \"Yes. I came back. I wanted to say goodbye to Selim — fifteen years, detective. I went to the door, found the tray on the corridor console, set it inside. We didn't even speak. I left, got in my car.\""
+      },
+      "choices": [
+        { "id": "cf1", "text": { "tr": "İfadende 'dokuzda ayrıldım' demiştin.", "en": "Your statement said you left at nine." }, "next": "cctv-caught" },
+        { "id": "cf2", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }
+      ]
+    },
+    {
+      "id": "cctv-caught",
+      "text": {
+        "tr": "\"İfademi düzeltiyorum. İnsanlar ölü ortaklarının kapısında görünmek istemez — hele ertesi gün herkes 'kavga ettiler' diye fısıldaşacaksa.\" Gülümsüyor yine; bu kez daha yavaş. \"Tepsiyi taşımak cinayet değildir, dedektif. Avukatımı aramam gerekiyor mu?\"",
+        "en": "\"I'm amending my statement. People don't like being seen at their dead partner's door — especially when everyone will whisper 'they fought' by morning.\" She smiles again; slower this time. \"Carrying a tray isn't murder, detective. Should I be calling my lawyer?\""
+      },
+      "choices": [{ "id": "cg1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "farewell",
+      "text": {
+        "tr": "\"Galeri pazartesi açılıyor — Selim de öyle isterdi. Başka sorunuz olursa avukatım aracılığıyla, lütfen.\"",
+        "en": "\"The gallery opens Monday — Selim would have wanted that. Any further questions through my lawyer, please.\""
+      },
+      "choices": []
+    }
+  ]
+}

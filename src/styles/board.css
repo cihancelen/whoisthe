@@ -1,0 +1,274 @@
+/* Investigation Board — mantar pano hissi, dark-premium yorum */
+
+.board-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.board-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.board-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border-1);
+  background: var(--bg-1);
+}
+.board-hint {
+  color: var(--text-3);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board-hint--active {
+  color: var(--accent-strong);
+}
+
+.board-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1.4px),
+    radial-gradient(1000px 500px at 50% 0%, rgba(201, 163, 92, 0.03), transparent),
+    var(--board-bg);
+  background-size:
+    26px 26px,
+    auto,
+    auto;
+}
+.board-viewport:active {
+  cursor: grabbing;
+}
+.board-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.board-strings {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+.board-string__hit {
+  stroke: transparent;
+  fill: none;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+.board-string__line {
+  stroke: var(--string);
+  stroke-width: 2;
+  fill: none;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}
+.board-string--confirmed .board-string__line {
+  stroke: var(--string-confirmed);
+}
+.board-string__temp {
+  stroke: var(--string);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  fill: none;
+  pointer-events: none;
+}
+.board-string__label {
+  fill: var(--text-2);
+  font-size: 12px;
+  font-family: var(--font-ui);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--board-bg);
+  stroke-width: 4;
+  pointer-events: none;
+}
+
+/* Pin kartları */
+.board-pin {
+  position: absolute;
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-2);
+  box-shadow: var(--shadow-2);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: box-shadow var(--transition-fast);
+}
+.board-pin:hover {
+  box-shadow: var(--shadow-3);
+  z-index: 5;
+}
+.board-pin--dragging {
+  z-index: 10;
+  cursor: grabbing;
+  box-shadow: var(--shadow-3);
+}
+.board-pin__head {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--accent-strong), #7e2620);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  z-index: 2;
+  transition: transform var(--transition-fast);
+}
+.board-pin__head:hover {
+  transform: translateX(-50%) scale(1.25);
+}
+.board-pin__remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+.board-pin:hover .board-pin__remove {
+  opacity: 1;
+}
+.board-pin__body {
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  pointer-events: none;
+}
+.board-pin__body--person {
+  align-items: center;
+  text-align: center;
+}
+.board-pin__icon {
+  color: var(--gold);
+}
+.board-pin__title {
+  font-weight: 500;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.board-pin__tag {
+  color: var(--text-3);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.board-pin--note {
+  background: linear-gradient(180deg, #2a271d, #262319);
+  border-color: #3a3524;
+}
+.board-pin__body--note p {
+  font-size: 12.5px;
+  color: #d6cfae;
+  font-style: italic;
+  overflow-wrap: break-word;
+}
+.board-pin--victim {
+  border-color: rgba(200, 72, 63, 0.5);
+}
+
+/* Bağlantı popover */
+.board-popover {
+  position: fixed;
+  z-index: 150;
+  background: var(--bg-3);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-2);
+  box-shadow: var(--shadow-3);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 240px;
+}
+.board-popover__row {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+
+/* Tepsi */
+.board-tray {
+  width: 250px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border-1);
+  background: var(--bg-1);
+  padding: var(--space-4);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.board-tray__title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.board-tray__empty {
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+.board-tray__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.board-tray__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 10px;
+  border-radius: var(--radius-1);
+  font-size: 13px;
+  color: var(--text-2);
+  text-align: left;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.board-tray__item:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+.board-tray__item span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board-tray__item .icon:last-child {
+  color: var(--gold);
+}
+
+@media (max-width: 760px) {
+  .board-tray {
+    position: absolute;
+    right: 0;
+    top: 49px;
+    bottom: 0;
+    width: min(240px, 70vw);
+    z-index: 20;
+    box-shadow: var(--shadow-3);
+  }
+}

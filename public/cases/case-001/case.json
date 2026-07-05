@@ -1,0 +1,494 @@
+{
+  "id": "case-001",
+  "meta": {
+    "title": { "tr": "Karahan Konağı", "en": "Karahan Manor" },
+    "synopsis": {
+      "tr": "6 Mart akşamı, Karahan Vakfı'nın bağış gecesinde konağın sahibi Selim Karahan saat 22:10'da çalışma odasında ölü bulundu. Kapı içeriden kilitli değildi, kadehinde yarım kalmış viski vardı. Davetliler arasında dört kişinin Selim'le halledilmemiş bir hesabı olduğu biliniyor. Delilleri incele, tanıkları sorgula, zaman çizelgesini kur — ve katili bul.",
+      "en": "On the evening of March 6th, during the Karahan Foundation charity gala, the manor's owner Selim Karahan was found dead in his study at 22:10. The door was unlocked; a half-finished whisky sat on his desk. Four guests are known to have had unfinished business with Selim. Examine the evidence, interrogate the witnesses, build the timeline — and find the killer."
+    },
+    "difficulty": 2,
+    "estimatedMinutes": 45,
+    "author": "Case Files"
+  },
+  "victim": {
+    "id": "selim",
+    "name": "Selim Karahan",
+    "age": 54,
+    "occupation": { "tr": "Galeri sahibi, koleksiyoner", "en": "Gallery owner, collector" },
+    "causeOfDeath": { "tr": "Zehirlenme (şüpheli)", "en": "Poisoning (suspected)" },
+    "timeOfDeath": "21:30 – 22:00",
+    "foundAt": "study",
+    "description": {
+      "tr": "Sanat dünyasının tanınmış ismi. Sert pazarlıkçı, az güvenen, çok kazanan. Son haftalarda gergin ve içine kapanık olduğu söyleniyor.",
+      "en": "A well-known figure of the art world. Hard bargainer, trusted few, earned much. Said to have been tense and withdrawn in recent weeks."
+    },
+    "portrait": { "initials": "SK", "hue": 32 }
+  },
+  "characters": [
+    {
+      "id": "meral",
+      "name": "Meral Karahan",
+      "role": "suspect",
+      "age": 48,
+      "occupation": { "tr": "Vakıf başkanı, Selim'in eşi", "en": "Foundation chair, Selim's wife" },
+      "bio": {
+        "tr": "Yirmi iki yıllık evlilik, son iki yılı buz gibi. Geceyi salonda davetlilerle geçirdiğini söylüyor; kalp ilacı kullandığı biliniyor.",
+        "en": "Twenty-two years of marriage, the last two ice-cold. Says she spent the night in the salon with guests; known to take heart medication."
+      },
+      "portrait": { "initials": "MK", "hue": 330 },
+      "relationships": [
+        { "characterId": "selim", "type": { "tr": "Eşi", "en": "Spouse" }, "description": { "tr": "Soğuk ama düzenli bir evlilik yürütüyorlardı.", "en": "A cold but orderly marriage." } },
+        { "characterId": "nadir", "type": { "tr": "Güvendiği kişi", "en": "Confidant" }, "description": { "tr": "Konağın işleyişini birlikte yönetirler.", "en": "They run the manor together." } }
+      ],
+      "statements": [
+        { "id": "st-meral-1", "text": { "tr": "\"Bütün gece salondaydım. En az otuz kişi gördü beni.\"", "en": "\"I was in the salon all night. At least thirty people saw me.\"" } },
+        {
+          "id": "st-meral-2",
+          "text": { "tr": "\"İlaç çantamı salonda unutmuşum. Kimin eline geçti, bilmiyorum.\"", "en": "\"I left my medication bag in the salon. I don't know whose hands it passed through.\"" },
+          "unlockCondition": { "type": "dialogue-node", "characterId": "meral", "nodeId": "pills-admit" }
+        }
+      ],
+      "secrets": [
+        {
+          "id": "sec-meral-divorce",
+          "text": { "tr": "Selim'den boşanmak için haftalardır gizlice avukatla görüşüyordu.", "en": "She had been secretly meeting a lawyer for weeks to divorce Selim." },
+          "revealCondition": { "type": "dialogue-node", "characterId": "meral", "nodeId": "divorce-admit" }
+        }
+      ],
+      "dialogueId": "meral"
+    },
+    {
+      "id": "ferda",
+      "name": "Ferda Aksoy",
+      "role": "suspect",
+      "age": 45,
+      "occupation": { "tr": "Galeri ortağı, mali işler", "en": "Gallery partner, finance" },
+      "bio": {
+        "tr": "On beş yıldır Selim'in ortağı; galerinin bütün hesapları onun elinden geçer. Soğukkanlı, kusursuz giyimli, her sorunun cevabı hazır.",
+        "en": "Selim's partner of fifteen years; every ledger of the gallery passes through her hands. Composed, impeccably dressed, an answer ready for every question."
+      },
+      "portrait": { "initials": "FA", "hue": 8 },
+      "relationships": [
+        { "characterId": "selim", "type": { "tr": "İş ortağı", "en": "Business partner" }, "description": { "tr": "Son aylarda kapalı kapılar ardında tartıştıkları görüldü.", "en": "Seen arguing behind closed doors in recent months." } },
+        { "characterId": "emre", "type": { "tr": "Hamisi", "en": "Patron" }, "description": { "tr": "Emre'nin sergisini galeriye o önerdi.", "en": "She proposed Emre's exhibition to the gallery." } }
+      ],
+      "statements": [
+        { "id": "st-ferda-1", "text": { "tr": "\"Saat dokuzda konaktan ayrıldım. Sabah erken uçuşum vardı.\"", "en": "\"I left the manor at nine. I had an early flight.\"" } },
+        {
+          "id": "st-ferda-2",
+          "text": { "tr": "\"Defterlerde açık yok. Selim'in kafası son zamanlarda karışıktı, o kadar.\"", "en": "\"The books are clean. Selim had simply been confused lately, that's all.\"" },
+          "unlockCondition": { "type": "dialogue-node", "characterId": "ferda", "nodeId": "ledger-deny" }
+        }
+      ],
+      "secrets": [
+        {
+          "id": "sec-ferda-embezzle",
+          "text": { "tr": "Üç yıldır galeri hesaplarından para aktarıyordu. Selim bunu fark etmişti ve ortaklığı feshetmek üzereydi.", "en": "She had been siphoning gallery funds for three years. Selim had noticed and was about to dissolve the partnership." },
+          "revealCondition": { "type": "evidence-examined", "evidenceId": "ev-lawyer-note" }
+        }
+      ],
+      "dialogueId": "ferda"
+    },
+    {
+      "id": "emre",
+      "name": "Emre Tan",
+      "role": "suspect",
+      "age": 29,
+      "occupation": { "tr": "Ressam", "en": "Painter" },
+      "bio": {
+        "tr": "Galerinin yükselen yıldızı — ta ki Selim sergi gelirinin aslan payını alana kadar. Gece boyunca huzursuz olduğu, sık sık dışarı çıktığı söyleniyor.",
+        "en": "The gallery's rising star — until Selim took the lion's share of the exhibition income. Said to have been restless all night, stepping out often."
+      },
+      "portrait": { "initials": "ET", "hue": 205 },
+      "relationships": [
+        { "characterId": "selim", "type": { "tr": "Sanatçısı", "en": "His artist" }, "description": { "tr": "Sözleşme yüzünden açık bir husumet vardı.", "en": "Open resentment over the contract." } },
+        { "characterId": "ferda", "type": { "tr": "Himayesinde", "en": "Protégé" }, "description": { "tr": "Kariyerini Ferda'ya borçlu olduğunu söyler.", "en": "Says he owes his career to Ferda." } }
+      ],
+      "statements": [
+        { "id": "st-emre-1", "text": { "tr": "\"Selim'den nefret ediyordum, saklamıyorum. Ama öldürmek? Ben fırça tutarım, şişe değil.\"", "en": "\"I hated Selim, I won't hide it. But murder? I hold brushes, not bottles.\"" } }
+      ],
+      "secrets": [
+        {
+          "id": "sec-emre-contract",
+          "text": { "tr": "Gece Selim'in odasına girip sözleşmesini çalmayı planlıyordu; koridorda tur atma sebebi buydu.", "en": "He planned to sneak into Selim's study to steal his contract; that's why he kept circling the corridor." },
+          "revealCondition": { "type": "dialogue-node", "characterId": "emre", "nodeId": "contract-confess" }
+        }
+      ],
+      "dialogueId": "emre"
+    },
+    {
+      "id": "nadir",
+      "name": "Nadir Soylu",
+      "role": "suspect",
+      "age": 61,
+      "occupation": { "tr": "Kâhya", "en": "Butler" },
+      "bio": {
+        "tr": "Otuz yıldır Karahan ailesinin yanında. Konağın her kapısının anahtarı, her odasının hafızası onda. Selim'in servis edilen her kadehinden o sorumlu.",
+        "en": "Thirty years with the Karahan family. He holds the key to every door and the memory of every room. Every glass served to Selim was his responsibility."
+      },
+      "portrait": { "initials": "NS", "hue": 95 },
+      "relationships": [
+        { "characterId": "selim", "type": { "tr": "İşvereni", "en": "Employer" }, "description": { "tr": "Sadık görünür; ama Selim'in ona karşı sert olduğu bilinir.", "en": "Appears loyal; but Selim was known to be harsh with him." } },
+        { "characterId": "asli", "type": { "tr": "Amiri", "en": "Supervisor" }, "description": { "tr": "Servis ekibini o yönetir.", "en": "He runs the service staff." } }
+      ],
+      "statements": [
+        { "id": "st-nadir-1", "text": { "tr": "\"Viski tepsisini 21:15'te hazırladım. Odaya kimin götürdüğünü sormayın — herkes oradaydı, kimse orada değildi.\"", "en": "\"I prepared the whisky tray at 21:15. Don't ask who carried it up — everyone was there, and no one was.\"" } }
+      ],
+      "secrets": [
+        {
+          "id": "sec-nadir-letter",
+          "text": { "tr": "İmzasız tehdit notunu yazan oydu: Selim'in eski bir kaçakçılık işini biliyordu ve susmak için para istiyordu.", "en": "He wrote the unsigned note: he knew about an old smuggling deal of Selim's and wanted money for his silence." },
+          "revealCondition": { "type": "dialogue-node", "characterId": "nadir", "nodeId": "letter-confess" }
+        }
+      ],
+      "dialogueId": "nadir"
+    },
+    {
+      "id": "asli",
+      "name": "Aslı Demir",
+      "role": "witness",
+      "age": 26,
+      "occupation": { "tr": "Servis şefi", "en": "Head of service" },
+      "bio": {
+        "tr": "Gece boyunca salon ile mutfak arasında mekik dokudu. Kimin ne zaman nerede olduğunu en iyi o biliyor — sorulursa anlatır.",
+        "en": "Shuttled between salon and kitchen all night. Nobody knows who was where, and when, better than she does — if asked."
+      },
+      "portrait": { "initials": "AD", "hue": 262 },
+      "relationships": [
+        { "characterId": "nadir", "type": { "tr": "Amiri", "en": "Supervisor" }, "description": { "tr": "Nadir Bey'e saygı duyar ama ondan çekinir.", "en": "Respects Nadir but is wary of him." } }
+      ],
+      "statements": [
+        { "id": "st-asli-1", "text": { "tr": "\"19:45 civarı Selim Bey'le Ferda Hanım'ın kışlık bahçede tartıştığını duydum. 'Defterler' diye bir şey geçti.\"", "en": "\"Around 19:45 I heard Mr. Selim and Ms. Ferda arguing in the winter garden. Something about 'the books'.\"" } }
+      ],
+      "secrets": [],
+      "dialogueId": "asli"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-crime-scene",
+      "title": { "tr": "Olay Yeri Fotoğrafları", "en": "Crime Scene Photos" },
+      "description": {
+        "tr": "Selim masasında, koltuğunda geriye devrilmiş halde bulundu. Boğuşma izi yok. Masada yarım viski, devrik bir dolmakalem, açık bir çekmece.",
+        "en": "Selim was found slumped back in his desk chair. No signs of struggle. A half-finished whisky, a toppled fountain pen, an open drawer."
+      },
+      "details": {
+        "tr": "Açık çekmecede dosyalar karıştırılmış görünüyor. Çöp kutusunun dibinde küçük cam kırıkları var — kadehe ait değil.",
+        "en": "The files in the open drawer look rifled through. Tiny glass shards at the bottom of the wastebasket — not from the whisky glass."
+      },
+      "type": "photo",
+      "unlockCondition": { "type": "start" },
+      "linkedEvidence": ["ev-whiskey-glass", "ev-pill-bottle"],
+      "foundAt": "study"
+    },
+    {
+      "id": "ev-whiskey-glass",
+      "title": { "tr": "Viski Kadehi", "en": "The Whisky Glass" },
+      "description": {
+        "tr": "Masadaki kadehte tortu tespit edildi. Laboratuvar ön raporu: yüksek doz digoksin — kalp ilacı.",
+        "en": "Residue found in the glass on the desk. Preliminary lab report: a high dose of digoxin — heart medication."
+      },
+      "type": "forensic",
+      "unlockCondition": { "type": "start" },
+      "linkedEvidence": ["ev-autopsy", "ev-pill-bottle"],
+      "foundAt": "study"
+    },
+    {
+      "id": "ev-autopsy",
+      "title": { "tr": "Ön Otopsi Raporu", "en": "Preliminary Autopsy Report" },
+      "description": {
+        "tr": "Ölüm saati 21:30 – 22:00 arası. Bulgular akut digoksin zehirlenmesiyle uyumlu. Zehir, ölümden en fazla kırk beş dakika önce alınmış.",
+        "en": "Time of death between 21:30 and 22:00. Findings consistent with acute digoxin poisoning. Ingested at most forty-five minutes before death."
+      },
+      "type": "forensic",
+      "unlockCondition": { "type": "start" },
+      "linkedEvidence": ["ev-whiskey-glass"],
+      "foundAt": "study"
+    },
+    {
+      "id": "ev-threat-letter",
+      "title": { "tr": "İmzasız Not", "en": "The Unsigned Note" },
+      "description": {
+        "tr": "Selim'in ceketinin iç cebinde bulundu. Daktiloyla yazılmış tek satır: \"Bedelini öde, yoksa herkes öğrenir.\"",
+        "en": "Found in the inner pocket of Selim's jacket. A single typed line: \"Pay the price, or everyone finds out.\""
+      },
+      "details": {
+        "tr": "Kâğıt, konağın çalışma odasındaki daktilonun şeridiyle eşleşiyor. Notu yazan, eve girip çıkabilen biri.",
+        "en": "The paper matches the ribbon of the typewriter in the manor's study. Whoever wrote it comes and goes freely."
+      },
+      "type": "document",
+      "unlockCondition": { "type": "start" },
+      "linkedEvidence": [],
+      "foundAt": "study"
+    },
+    {
+      "id": "ev-guest-list",
+      "title": { "tr": "Davetli Listesi", "en": "The Guest List" },
+      "description": {
+        "tr": "Vakıf gecesinin resmi listesi: 42 davetli, 6 personel. Ferda Aksoy'un adının yanına Selim'in el yazısıyla bir not düşülmüş: \"Son kez.\"",
+        "en": "The gala's official list: 42 guests, 6 staff. Next to Ferda Aksoy's name, a note in Selim's handwriting: \"Last time.\""
+      },
+      "type": "document",
+      "unlockCondition": { "type": "start" },
+      "linkedEvidence": ["ev-cctv"],
+      "foundAt": "salon"
+    },
+    {
+      "id": "ev-pill-bottle",
+      "title": { "tr": "Boş İlaç Şişesi", "en": "The Empty Pill Bottle" },
+      "description": {
+        "tr": "Çalışma odası çöpündeki cam kırıklarının kaynağı: ezilmiş bir digoksin şişesi. Reçete Meral Karahan adına.",
+        "en": "The source of the glass shards in the study wastebasket: a crushed digoxin bottle. The prescription is in Meral Karahan's name."
+      },
+      "details": {
+        "tr": "Meral'in ilaç çantası gece boyunca salonda, herkesin erişebileceği bir yerde durdu.",
+        "en": "Meral's medication bag sat in the salon all night, within anyone's reach."
+      },
+      "type": "physical",
+      "unlockCondition": { "type": "evidence-examined", "evidenceId": "ev-crime-scene" },
+      "linkedEvidence": ["ev-whiskey-glass", "ev-crime-scene"],
+      "foundAt": "study"
+    },
+    {
+      "id": "ev-cctv",
+      "title": { "tr": "Koridor Kamera Kaydı", "en": "Corridor Camera Footage" },
+      "description": {
+        "tr": "Üst kat koridor kamerası: 21:34'te Ferda Aksoy, elinde küçük bir tepsiyle çalışma odasının kapısında. Oysa ifadesinde 21:00'de ayrıldığını söylemişti.",
+        "en": "Upstairs corridor camera: at 21:34, Ferda Aksoy stands at the study door holding a small tray. Yet she claimed she left at 21:00."
+      },
+      "type": "digital",
+      "unlockCondition": { "type": "dialogue-node", "characterId": "nadir", "nodeId": "cctv-reveal" },
+      "linkedEvidence": ["ev-guest-list", "ev-gloves"],
+      "foundAt": "corridor"
+    },
+    {
+      "id": "ev-ledger",
+      "title": { "tr": "Galeri Defteri", "en": "The Gallery Ledger" },
+      "description": {
+        "tr": "Selim'in çekmecesinden çıkan el defteri. Son sayfada kırmızıyla işaretli üç satır: eksik 2,4 milyon ve tek bir baş harf — \"F\".",
+        "en": "A private ledger from Selim's drawer. Three lines circled in red on the last page: 2.4 million missing, and a single initial — \"F\"."
+      },
+      "type": "document",
+      "unlockCondition": { "type": "dialogue-node", "characterId": "emre", "nodeId": "money-argument" },
+      "linkedEvidence": ["ev-lawyer-note", "ev-emails"],
+      "foundAt": "study"
+    },
+    {
+      "id": "ev-emails",
+      "title": { "tr": "Silinmiş E-postalar", "en": "The Deleted Emails" },
+      "description": {
+        "tr": "Selim'in dizüstünden kurtarılan yazışmalar: bir mali müşavirden 'usulsüz transferler' hakkında rapor talebi ve avukatla acil randevu yazışması.",
+        "en": "Recovered from Selim's laptop: a request to an accountant for a report on 'irregular transfers', and an urgent appointment thread with his lawyer."
+      },
+      "type": "digital",
+      "unlockCondition": { "type": "dialogue-node", "characterId": "meral", "nodeId": "lawyer-reveal" },
+      "linkedEvidence": ["ev-ledger", "ev-lawyer-note"],
+      "foundAt": "study"
+    },
+    {
+      "id": "ev-lawyer-note",
+      "title": { "tr": "Avukat Randevu Notu", "en": "The Lawyer's Memo" },
+      "description": {
+        "tr": "Selim'in ajandasına sıkıştırılmış not: \"Perşembe 10:00 — ortaklık fesih taslağı + savcılığa suç duyurusu evrakı.\" Perşembe: cinayetin ertesi günü.",
+        "en": "A memo tucked into Selim's planner: \"Thursday 10:00 — partnership dissolution draft + criminal complaint papers.\" Thursday: the day after the murder."
+      },
+      "type": "document",
+      "unlockCondition": { "type": "evidence-examined", "evidenceId": "ev-emails" },
+      "linkedEvidence": ["ev-ledger", "ev-emails"],
+      "foundAt": "study"
+    },
+    {
+      "id": "ev-contract",
+      "title": { "tr": "Sergi Sözleşmesi", "en": "The Exhibition Contract" },
+      "description": {
+        "tr": "Emre'nin sözleşmesi: gelirin %70'i galeriye. Kenar boşluğunda Emre'nin el yazısı: \"Köle senedi.\"",
+        "en": "Emre's contract: 70% of proceeds to the gallery. In the margin, Emre's handwriting: \"A deed of slavery.\""
+      },
+      "type": "document",
+      "unlockCondition": { "type": "dialogue-node", "characterId": "emre", "nodeId": "contract-confess" },
+      "linkedEvidence": [],
+      "foundAt": "study"
+    },
+    {
+      "id": "ev-gloves",
+      "title": { "tr": "Servis Eldiveni", "en": "The Service Glove" },
+      "description": {
+        "tr": "Mutfak çöpünün dibinde tek bir beyaz servis eldiveni. İç yüzünde toz halinde ilaç kalıntısı. Personel eldivenleri çift olarak sayılır — sayım eksik çıkmadı.",
+        "en": "A single white service glove at the bottom of the kitchen bin. Powdered drug residue inside. Staff gloves are counted in pairs — none were missing."
+      },
+      "details": {
+        "tr": "Eldiven personele ait değilse, biri servis personeli gibi görünmek için kendi eldivenini getirdi.",
+        "en": "If it isn't staff issue, someone brought their own glove to pass as service personnel."
+      },
+      "type": "physical",
+      "unlockCondition": { "type": "dialogue-node", "characterId": "asli", "nodeId": "gloves-reveal" },
+      "linkedEvidence": ["ev-cctv", "ev-pill-bottle"],
+      "foundAt": "kitchen"
+    }
+  ],
+  "locations": [
+    {
+      "id": "study",
+      "name": { "tr": "Çalışma Odası", "en": "The Study" },
+      "description": { "tr": "Üst kat, koridorun sonu. Cesedin bulunduğu oda.", "en": "Upstairs, end of the corridor. Where the body was found." },
+      "mapPosition": { "x": 78, "y": 22 }
+    },
+    {
+      "id": "corridor",
+      "name": { "tr": "Üst Kat Koridoru", "en": "Upstairs Corridor" },
+      "description": { "tr": "Çalışma odasına açılan tek geçit. Kamerası var.", "en": "The only passage to the study. Covered by a camera." },
+      "mapPosition": { "x": 55, "y": 30 }
+    },
+    {
+      "id": "salon",
+      "name": { "tr": "Büyük Salon", "en": "The Grand Salon" },
+      "description": { "tr": "Davetin kalbi. Gece boyunca kalabalıktı.", "en": "The heart of the gala. Crowded all night." },
+      "mapPosition": { "x": 35, "y": 62 }
+    },
+    {
+      "id": "kitchen",
+      "name": { "tr": "Mutfak", "en": "The Kitchen" },
+      "description": { "tr": "Servisin üssü. Personel dışında girilmez — kural bu.", "en": "Service headquarters. Staff only — that's the rule." },
+      "mapPosition": { "x": 12, "y": 80 }
+    },
+    {
+      "id": "wintergarden",
+      "name": { "tr": "Kışlık Bahçe", "en": "The Winter Garden" },
+      "description": { "tr": "Salonun bitişiğinde camlı bölüm. Baş başa konuşmaların adresi.", "en": "The glassed annex off the salon. Where private talks happen." },
+      "mapPosition": { "x": 62, "y": 74 }
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-guests",
+      "time": "19:00",
+      "title": { "tr": "Davetliler geldi", "en": "Guests arrive" },
+      "description": { "tr": "Vakıf gecesi resmi olarak başladı.", "en": "The gala officially begins." },
+      "locationId": "salon",
+      "participants": ["meral", "nadir", "asli"]
+    },
+    {
+      "id": "evt-argument",
+      "time": "19:45",
+      "title": { "tr": "Kışlık bahçede tartışma", "en": "Argument in the winter garden" },
+      "description": { "tr": "Selim ile Ferda 'defterler' hakkında sesli tartıştı.", "en": "Selim and Ferda argued loudly about 'the books'." },
+      "locationId": "wintergarden",
+      "participants": ["ferda"],
+      "unlockCondition": { "type": "dialogue-node", "characterId": "asli", "nodeId": "argument-reveal" }
+    },
+    {
+      "id": "evt-selim-study",
+      "time": "20:30",
+      "title": { "tr": "Selim odasına çekildi", "en": "Selim retires to the study" },
+      "description": { "tr": "Ev sahibi davetten erken koptu; kimseyi istemediğini söyledi.", "en": "The host left his own party early, asking not to be disturbed." },
+      "locationId": "study",
+      "participants": []
+    },
+    {
+      "id": "evt-meral-bag",
+      "time": "21:00",
+      "title": { "tr": "İlaç çantası ortada kaldı", "en": "The medication bag left out" },
+      "description": { "tr": "Meral'in çantası salondaki konsolun üzerinde, sahipsiz.", "en": "Meral's bag sat unattended on the salon console." },
+      "locationId": "salon",
+      "participants": ["meral"],
+      "unlockCondition": { "type": "evidence-unlocked", "evidenceId": "ev-pill-bottle" }
+    },
+    {
+      "id": "evt-tray",
+      "time": "21:15",
+      "title": { "tr": "Viski tepsisi hazırlandı", "en": "The whisky tray prepared" },
+      "description": { "tr": "Nadir tepsiyi hazırladı; mutfak tezgâhında birkaç dakika bekledi.", "en": "Nadir prepared the tray; it waited on the kitchen counter for several minutes." },
+      "locationId": "kitchen",
+      "participants": ["nadir", "asli"],
+      "unlockCondition": { "type": "dialogue-node", "characterId": "asli", "nodeId": "tray-reveal" }
+    },
+    {
+      "id": "evt-ferda-corridor",
+      "time": "21:34",
+      "title": { "tr": "Ferda koridorda görüldü", "en": "Ferda seen in the corridor" },
+      "description": { "tr": "Kamera kaydı: elinde tepsiyle çalışma odası kapısında.", "en": "Camera footage: at the study door, tray in hand." },
+      "locationId": "corridor",
+      "participants": ["ferda"],
+      "unlockCondition": { "type": "evidence-unlocked", "evidenceId": "ev-cctv" }
+    },
+    {
+      "id": "evt-body",
+      "time": "22:10",
+      "title": { "tr": "Ceset bulundu", "en": "The body is found" },
+      "description": { "tr": "Nadir, kahve servisi için girdiği odada Selim'i hareketsiz buldu.", "en": "Bringing coffee, Nadir found Selim unresponsive." },
+      "locationId": "study",
+      "participants": ["nadir"]
+    },
+    {
+      "id": "evt-police",
+      "time": "22:20",
+      "title": { "tr": "Polis çağrıldı", "en": "Police called" },
+      "description": { "tr": "Konak kapatıldı; kimse ayrılmadı — kayıtlara göre.", "en": "The manor was sealed; no one left — according to the record." },
+      "locationId": "salon",
+      "participants": ["meral"]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "obj-scene",
+      "title": { "tr": "Olay yerini incele", "en": "Examine the crime scene" },
+      "description": { "tr": "Olay yeri fotoğraflarını, kadehi ve otopsi raporunu incele.", "en": "Examine the scene photos, the glass and the autopsy report." },
+      "completeCondition": {
+        "type": "all",
+        "of": [
+          { "type": "evidence-examined", "evidenceId": "ev-crime-scene" },
+          { "type": "evidence-examined", "evidenceId": "ev-whiskey-glass" },
+          { "type": "evidence-examined", "evidenceId": "ev-autopsy" }
+        ]
+      }
+    },
+    {
+      "id": "obj-poison",
+      "title": { "tr": "Zehrin kaynağını bul", "en": "Trace the poison" },
+      "description": { "tr": "Digoksinin nereden geldiğini tespit et.", "en": "Find where the digoxin came from." },
+      "completeCondition": {
+        "type": "all",
+        "of": [
+          { "type": "evidence-examined", "evidenceId": "ev-pill-bottle" },
+          { "type": "evidence-examined", "evidenceId": "ev-autopsy" }
+        ]
+      }
+    },
+    {
+      "id": "obj-interrogate",
+      "title": { "tr": "Herkesi sorgula", "en": "Interrogate everyone" },
+      "description": { "tr": "Dört şüpheliyi ve tanığı sorgula.", "en": "Interrogate all four suspects and the witness." },
+      "completeCondition": {
+        "type": "all",
+        "of": [
+          { "type": "dialogue-completed", "characterId": "meral" },
+          { "type": "dialogue-completed", "characterId": "ferda" },
+          { "type": "dialogue-completed", "characterId": "emre" },
+          { "type": "dialogue-completed", "characterId": "nadir" },
+          { "type": "dialogue-completed", "characterId": "asli" }
+        ]
+      }
+    },
+    {
+      "id": "obj-cctv",
+      "title": { "tr": "Kamera kaydına ulaş", "en": "Recover the camera footage" },
+      "description": { "tr": "Üst kat koridorunun kaydını bul.", "en": "Find the upstairs corridor footage." },
+      "completeCondition": { "type": "evidence-unlocked", "evidenceId": "ev-cctv" }
+    },
+    {
+      "id": "obj-board",
+      "title": { "tr": "Panoda teori kur", "en": "Build a theory on the board" },
+      "description": { "tr": "Soruşturma panosunda en az üç bağlantı oluştur.", "en": "Create at least three connections on the investigation board." },
+      "completeCondition": { "type": "connections-at-least", "count": 3 }
+    }
+  ],
+  "timeline": { "start": "19:00", "end": "22:30", "slotMinutes": 30 },
+  "solution": {
+    "culpritId": "ferda",
+    "keyEvidenceIds": ["ev-ledger", "ev-lawyer-note", "ev-cctv", "ev-gloves"],
+    "explanation": {
+      "tr": "Ferda Aksoy üç yıldır galeriden para aktarıyordu. Selim açığı fark etti ve cinayetin ertesi günü ortaklığı feshedip suç duyurusunda bulunacaktı. Ferda, Meral'in salonda unutulan ilaç çantasından digoksini aldı, kendi getirdiği servis eldiveniyle mutfakta bekleyen viski tepsisine karıştırdı ve 21:34'te tepsiyi bizzat odaya çıkardı. 21:00'de ayrıldığı ifadesi kamera kaydıyla çürüyor.",
+      "en": "Ferda Aksoy had been siphoning gallery funds for three years. Selim discovered the shortfall and was set to dissolve the partnership and press charges the very next day. Ferda took the digoxin from Meral's forgotten medication bag, laced the waiting whisky tray in the kitchen wearing a glove she brought herself, and carried the tray up at 21:34. Her claim of leaving at 21:00 collapses against the camera footage."
+    }
+  }
+}

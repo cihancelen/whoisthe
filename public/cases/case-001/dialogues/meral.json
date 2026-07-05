@@ -1,0 +1,85 @@
+{
+  "characterId": "meral",
+  "start": "intro",
+  "nodes": [
+    {
+      "id": "intro",
+      "speaker": "narrator",
+      "text": {
+        "tr": "Meral Karahan siyahlar içinde, sırtı dik. Gözleri kızarmış ama sesi kontrollü — bir vakıf başkanının krizde konuşma sesi.",
+        "en": "Meral Karahan sits in black, spine straight. Eyes red, voice controlled — a foundation chair's crisis voice."
+      },
+      "choices": [{ "id": "c1", "text": { "tr": "Sorguya başla", "en": "Begin the interview" }, "next": "hub" }]
+    },
+    {
+      "id": "hub",
+      "text": {
+        "tr": "\"Kocam bu evde öldürüldü, dedektif. Sorularınız ne kadar sert olursa olsun, cevaplayacağım.\"",
+        "en": "\"My husband was murdered in this house, detective. However hard your questions, I will answer them.\""
+      },
+      "choices": [
+        { "id": "h1", "text": { "tr": "Gece nerede ve kiminleydin?", "en": "Where were you tonight, and with whom?" }, "next": "alibi" },
+        {
+          "id": "h2",
+          "text": { "tr": "Zehir senin ilacındı.", "en": "The poison was your medication." },
+          "next": "pills-admit",
+          "requires": { "type": "evidence-examined", "evidenceId": "ev-pill-bottle" }
+        },
+        { "id": "h3", "text": { "tr": "Evliliğiniz nasıldı?", "en": "How was your marriage?" }, "next": "marriage" },
+        { "id": "h4", "text": { "tr": "Selim'i endişelendiren bir şey var mıydı?", "en": "Was something troubling Selim?" }, "next": "lawyer-reveal" },
+        { "id": "h9", "text": { "tr": "(Sorguyu bitir)", "en": "(End the interview)" }, "next": "farewell" }
+      ]
+    },
+    {
+      "id": "alibi",
+      "text": {
+        "tr": "\"Salondaydım, bütün gece. Bağışçılarla tek tek ilgilenmek benim işim. Konsolosun eşi, bakan yardımcısı, en az otuz kişi... Üst kata bir kez bile çıkmadım. Kameranız varsa bakın.\"",
+        "en": "\"In the salon, all night. Tending to donors one by one is my job. The consul's wife, the deputy minister, thirty people at least... I never once went upstairs. Check your cameras, if you have them.\""
+      },
+      "choices": [{ "id": "a1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "pills-admit",
+      "text": {
+        "tr": "Yüzü bembeyaz kesiliyor. \"Digoksin... benim reçetem. Çantamı salondaki konsola bırakmışım — her zamanki dikkatsizliğim. Saat dokuzdan sonra çantayı hiç açmadım. Dedektif, kocamı benim ilacımla öldürdüler. Bunun benim için ne demek olduğunu düşünebiliyor musunuz?\"",
+        "en": "Her face goes white. \"Digoxin... my prescription. I left my bag on the salon console — my usual carelessness. I never opened it after nine. Detective, they killed my husband with my medicine. Can you imagine what that means to me?\""
+      },
+      "choices": [{ "id": "p1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "marriage",
+      "text": {
+        "tr": "\"Yirmi iki yıl. Son iki yılı... resmiydi. Aynı evde iki yabancı gibi. Bunu inkâr etmeyeceğim — zaten yarın herkes öğrenir.\"",
+        "en": "\"Twenty-two years. The last two were... formal. Two strangers in the same house. I won't deny it — everyone will know by tomorrow anyway.\""
+      },
+      "choices": [
+        { "id": "m1", "text": { "tr": "'Herkes öğrenir' — neyi?", "en": "'Everyone will know' — know what?" }, "next": "divorce-admit" },
+        { "id": "m2", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }
+      ]
+    },
+    {
+      "id": "divorce-admit",
+      "text": {
+        "tr": "Derin bir nefes. \"Boşanma avukatıyla görüşüyordum. Üç haftadır. Selim bilmiyordu... ya da bildiğini söylemedi. Motiv olarak yazacaksınız, biliyorum. Ama dedektif — boşanmak isteyen kadın, kocasını öldürmez. Boşanmak zaten kurtulmaktır.\"",
+        "en": "A deep breath. \"I had been seeing a divorce lawyer. For three weeks. Selim didn't know... or never said he did. You'll write it down as motive, I know. But detective — a woman who wants a divorce doesn't kill her husband. The divorce is the escape.\""
+      },
+      "choices": [{ "id": "d1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "lawyer-reveal",
+      "text": {
+        "tr": "\"Son haftalarda geceleri çalışma odasından çıkmıyordu. Bir keresinde telefonda avukatıyla konuşurken duydum — 'ortaklık', 'savcılık' gibi kelimeler. Dizüstünü de kilitlemeye başlamıştı. Bir şey bulduysa, o bilgisayardadır. Şifresini bilmiyorum ama teknikeriniz açar.\"",
+        "en": "\"These past weeks he never left the study at night. I once overheard him on the phone with his lawyer — words like 'partnership', 'prosecutor'. He'd started locking his laptop too. If he found something, it's on that machine. I don't know the password, but your technician will manage.\""
+      },
+      "choices": [{ "id": "l1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "farewell",
+      "text": {
+        "tr": "\"Bir şey daha, dedektif. Bu evde herkesin Selim'le bir hesabı vardı. Ama yalnızca birinin hesabı yarın sabah kapanacaktı.\"",
+        "en": "\"One more thing, detective. Everyone in this house had unfinished business with Selim. But only one person's account was due to close tomorrow morning.\""
+      },
+      "choices": []
+    }
+  ]
+}

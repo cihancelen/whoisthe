@@ -1,0 +1,14 @@
+[
+  {
+    "id": "case-001",
+    "path": "case-001",
+    "title": { "tr": "Karahan Konağı", "en": "Karahan Manor" },
+    "synopsis": {
+      "tr": "Vakıf gecesinin ev sahibi, galeri sahibi Selim Karahan, çalışma odasında ölü bulundu. Konaktaki herkesin bir sırrı var.",
+      "en": "Gallery owner Selim Karahan, host of the foundation gala, is found dead in his study. Everyone in the manor has a secret."
+    },
+    "difficulty": 2,
+    "estimatedMinutes": 45,
+    "tags": ["zehir", "konak"]
+  }
+]

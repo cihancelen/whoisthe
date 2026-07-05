@@ -1,0 +1,84 @@
+# Case Files — Mimari Notları
+
+Bu belge, her ana kararın **neden** böyle verildiğini kaydeder. Sprint'ler ilerledikçe güncellenir.
+
+## 1. Neden web-native TypeScript (Godot değil)?
+
+Prototip hedefi hız ve doğrulanabilirlikti. Case Files bir UI oyunu — pano, belgeler,
+sürükle-bırak, diyalog. Bu tür için DOM/CSS, oyun motoru sahne grafiğinden daha doğal bir
+araçtır. Kritik olan şudur: **tüm oyun içeriği ve kuralları JSON + saf TypeScript motorunda
+yaşar; görsel katman değiştirilebilir.** Steam'e Electron/Tauri, mobile Capacitor ile
+sarılır; ileride Godot'a geçilirse `engine/` ve `public/cases/` aynen taşınır.
+
+## 2. Composition Root + DI (singleton yok)
+
+Bütün nesneler `main.ts` içinde bir kez kurulur ve constructor'dan aşağı verilir
+(`AppContext`). Hiçbir modül global duruma uzanmaz. Sonuç: her sistem tek başına test
+edilebilir; platform kabuğu değişince yalnızca kökteki kurulum değişir.
+
+## 3. Action → Reducer → Event (multiplayer'ın görünmez temeli)
+
+Oyun durumunu değiştiren her şey serileştirilebilir bir `GameAction`'dır
+(`engine/state.ts`). UI hiçbir zaman store'a yazmaz; aksiyon `Transport`'a gönderilir
+(`net/Transport.ts`), transport onaylanan aksiyonu geri yayınlar, `CaseStore.apply()`
+uygular ve `changed` event'i yayar.
+
+- **Bugün:** `LocalTransport` aksiyonu senkron geri yansıtır (tek oyuncu + aynı cihaz).
+- **Yarın:** `OnlineTransport` aynı arayüzle sunucuya gönderir; sunucu sıralı akışı tüm
+  istemcilere dağıtır → herkes deterministik olarak aynı state'e ulaşır. Oyun kodu değişmez.
+- **Bonus:** Save = state snapshot; replay/undo = aksiyon log'u. Bedavaya gelir.
+
+## 4. Data-Driven Case Engine
+
+Vaka = `case.json` + `dialogues/*.json`. Motorda tek satır içerik yoktur. İki mekanizma:
+
+- **Koşullar (`Condition`)** — bildirimsel kilit dili: `evidence-examined`,
+  `dialogue-node`, `all/any`… Delil kilidi, hedef tamamlama, ifade görünürlüğü ve diyalog
+  seçeneği gating'i hepsi aynı değerlendiriciden geçer (`conditions.ts`). Her aksiyondan
+  sonra `CaseStore.evaluateUnlocks()` zinciri çözer (yeni açılan öğe başka kilitleri de
+  açabilir → sabitlenene dek yinelenir).
+- **Etkiler (`DialogueEffects`)** — koşulla referanslanamayan kaynaklar için doğrudan
+  aksiyon üretimi. Bu, ileride AI-NPC'nin (üretilmiş düğümler) delil açabilmesinin yolu.
+
+`CaseLibrary` yüklerken referans bütünlüğünü doğrular (kırık delil/mekân/düğüm
+referansları konsola düşer) — içerik hatası oyuncuya ulaşmadan yakalanır.
+
+## 5. Ekran yaşam döngüsü (Lazy + tek sorumluluk)
+
+`ScreenManager` ekranları factory ile kurar; yalnızca aktif ekran DOM'da yaşar, çıkışta
+yok edilir (düşük bellek, mobil dostu). Vaka içi ekranlar `CaseScreen` kabuğundan türer:
+üst bar + sekme navigasyonu tek yerde. Ekranlar store'u dinler (`changed`), kendi görünümünü
+tazeler; ekranlar arası doğrudan bağımlılık yoktur.
+
+## 6. Investigation Board performansı
+
+- Pano tek bir "world" katmanıdır; pan/zoom **CSS transform** ile yapılır (GPU compositing,
+  layout tetiklemez → 60 FPS).
+- Kart sürüklerken store'a dokunulmaz; DOM doğrudan güncellenir, bırakınca **tek**
+  `board/movePin` aksiyonu gider (save ve gelecekteki ağ trafiği minimal kalır).
+- İpler SVG quadratic path (hafif sarkma = gerçek ip hissi); görünmez kalın "hit" path
+  tıklama toleransı sağlar.
+- Kayıt debounce'ludur (400ms) ve `visibilitychange`'te flush edilir.
+
+## 7. Save formatı
+
+`localStorage`, `casefiles.<tür>.v<N>[.<caseId>]` anahtar şeması. Versiyon numarası
+migrasyon kapısıdır. `SaveSystem` arayüzü depolamaya kilitli değildir — Steam bulut kaydı
+veya dosya sistemi yalnızca bu sınıfı değiştirir.
+
+## 8. Görsel dil
+
+Design token'lar (`styles/tokens.css`) tek gerçek kaynak: is grisi yüzeyler, dedektif
+kırmızısı (`--accent`), pirinç vurgu (`--gold`), serif display font (dosya/başlık hissi).
+Asset stratejisi: **sıfır binary** — portreler baş harf + hue ile prosedürel, ikonlar
+inline SVG, harita JSON koordinatlarından çizilir. `image` alanları formatta hazır;
+gerçek görseller geldiğinde içerik tarafından devreye girer.
+
+## 9. Bilinçli ertelemeler (Sprint 1 kapsamı dışı)
+
+- Çözüm/suçlama mekaniği (`solution` verisi formatta mevcut)
+- Gerçek ağ katmanı (arayüz hazır: `Transport`)
+- Sıra tabanlı local multiplayer UI (aksiyonlarda `by: playerId` alanı hazır)
+- Ses/müzik, gerçek görsel assetler
+- Test altyapısı: şimdilik `scripts/smoke.mjs` uçtan uca duman testi; motor birim
+  testleri (koşul değerlendirici, reducer) bir sonraki sprintte Vitest ile

@@ -1,0 +1,74 @@
+{
+  "characterId": "asli",
+  "start": "intro",
+  "nodes": [
+    {
+      "id": "intro",
+      "speaker": "narrator",
+      "text": {
+        "tr": "Aslı Demir önlüğünü düzeltip karşınıza oturuyor. Elleri titremiyor; gözleri her şeyi görmüş birinin gözleri.",
+        "en": "Aslı Demir straightens her apron and sits across from you. Steady hands; the eyes of someone who has seen everything."
+      },
+      "choices": [{ "id": "c1", "text": { "tr": "Sorguya başla", "en": "Begin the interview" }, "next": "hub" }]
+    },
+    {
+      "id": "hub",
+      "text": {
+        "tr": "\"Sorun bakalım, dedektif. Gece boyunca ayaktaydım — bir şey gördüysem söylerim.\"",
+        "en": "\"Ask away, detective. I was on my feet all night — if I saw something, I'll say so.\""
+      },
+      "choices": [
+        { "id": "h1", "text": { "tr": "Gece tartışma duydun mu?", "en": "Did you hear any arguments tonight?" }, "next": "argument-reveal" },
+        { "id": "h2", "text": { "tr": "Viski tepsisini anlat.", "en": "Tell me about the whisky tray." }, "next": "tray-reveal" },
+        {
+          "id": "h3",
+          "text": { "tr": "Mutfakta olağan dışı bir şey var mıydı?", "en": "Anything unusual in the kitchen?" },
+          "next": "gloves-reveal",
+          "requires": { "type": "dialogue-node", "characterId": "asli", "nodeId": "tray-reveal" }
+        },
+        { "id": "h4", "text": { "tr": "Personel hakkında ne düşünüyorsun?", "en": "What do you make of the staff?" }, "next": "staff-opinion" },
+        { "id": "h9", "text": { "tr": "(Sorguyu bitir)", "en": "(End the interview)" }, "next": "farewell" }
+      ]
+    },
+    {
+      "id": "argument-reveal",
+      "text": {
+        "tr": "\"19:45 gibi kışlık bahçenin önünden geçiyordum. Selim Bey ile Ferda Hanım... kibar insanların kısık sesle kavga edişi vardır ya, öyle. 'Defterler' kelimesini iki kez duydum. Bir de Selim Bey'in şu cümlesini: 'Perşembe her şey bitiyor.'\"",
+        "en": "\"Around 19:45 I passed the winter garden. Mr. Selim and Ms. Ferda... you know how polite people fight in lowered voices. I heard 'the books' twice. And one line from Mr. Selim: 'Thursday it all ends.'\""
+      },
+      "choices": [{ "id": "a1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "tray-reveal",
+      "text": {
+        "tr": "\"Nadir Bey tepsiyi 21:15'te hazırladı — Selim Bey'in her geceki viskisi. Ama servis yoğundu; tepsi tezgâhta bekledi. On, belki on beş dakika. Mutfağa o arada kimlerin girip çıktığını sayamam bile.\"",
+        "en": "\"Mr. Nadir prepared the tray at 21:15 — Mr. Selim's nightly whisky. But service was slammed; the tray sat on the counter. Ten, maybe fifteen minutes. I couldn't even count who passed through the kitchen.\""
+      },
+      "choices": [{ "id": "t1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "gloves-reveal",
+      "text": {
+        "tr": "\"Madem sordunuz... Gece sonunda çöpü toplarken dibinde tek bir servis eldiveni buldum. Bizimkilere benziyor ama bizim sayım tam — çift çift teslim alırız. Tek eldiven, dedektif. Tek eldiven kimsenin işine yaramaz... bir şey saklamıyorsa.\"",
+        "en": "\"Since you ask... Clearing the bin at the end of the night I found a single service glove at the bottom. Looks like ours, but our count is complete — we sign them out in pairs. One glove, detective. One glove is no use to anyone... unless it's hiding something.\""
+      },
+      "choices": [{ "id": "g1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "staff-opinion",
+      "text": {
+        "tr": "\"Nadir Bey demir gibidir, otuz yıldır bu evde. Ama son aylarda Selim Bey ona karşı... küçültücüydü. Herkesin içinde azarladı, iki kez. Nadir Bey'in yüzünü görmeliydiniz. Yine de zehir? O adam kılıcıyla düello ederdi, zehirle değil.\"",
+        "en": "\"Mr. Nadir is made of iron, thirty years in this house. But these past months Mr. Selim was... belittling. Scolded him in front of everyone, twice. You should have seen Mr. Nadir's face. Still — poison? That man would duel with a sword, not a vial.\""
+      },
+      "choices": [{ "id": "s1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "farewell",
+      "text": {
+        "tr": "\"İşim başımdan aşkın, dedektif. Ama kapım açık — bir şey hatırlarsam sizi bulurum.\"",
+        "en": "\"I have work piling up, detective. But my door is open — if I remember anything, I'll find you.\""
+      },
+      "choices": []
+    }
+  ]
+}

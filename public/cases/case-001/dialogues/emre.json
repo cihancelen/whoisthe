@@ -1,0 +1,95 @@
+{
+  "characterId": "emre",
+  "start": "intro",
+  "nodes": [
+    {
+      "id": "intro",
+      "speaker": "narrator",
+      "text": {
+        "tr": "Emre Tan sandalyeye ters oturmuş, parmakları masada tempo tutuyor. Boyası çıkmamış tırnaklar, uykusuz gözler.",
+        "en": "Emre Tan straddles the chair backwards, fingers drumming the table. Paint under his nails, no sleep in his eyes."
+      },
+      "choices": [{ "id": "c1", "text": { "tr": "Sorguya başla", "en": "Begin the interview" }, "next": "hub" }]
+    },
+    {
+      "id": "hub",
+      "text": {
+        "tr": "\"Baş şüpheli benim herhalde? Herkes kavga ettiğimizi biliyor. Sorun, çekinmeyin.\"",
+        "en": "\"Prime suspect, I assume? Everyone knows we fought. Ask away, don't be shy.\""
+      },
+      "choices": [
+        { "id": "h1", "text": { "tr": "Selim'le sorunun neydi?", "en": "What was your problem with Selim?" }, "next": "money-argument" },
+        { "id": "h2", "text": { "tr": "Gece neden sürekli koridordaydın?", "en": "Why were you circling the corridor all night?" }, "next": "corridor-press" },
+        {
+          "id": "h3",
+          "text": { "tr": "Çekmecesi karıştırılmıştı. Sen miydin?", "en": "His drawer was rifled. Was that you?" },
+          "next": "contract-confess",
+          "requires": { "type": "evidence-examined", "evidenceId": "ev-crime-scene" }
+        },
+        { "id": "h4", "text": { "tr": "Ferda'yı anlat.", "en": "Tell me about Ferda." }, "next": "about-ferda" },
+        { "id": "h9", "text": { "tr": "(Sorguyu bitir)", "en": "(End the interview)" }, "next": "farewell" }
+      ]
+    },
+    {
+      "id": "money-argument",
+      "text": {
+        "tr": "\"Sözleşmem soygun gibiydi: gelirin yüzde yetmişi galeriye. Ama asıl komik olan ne biliyor musunuz? Geçen ay Selim bana bağırırken ağzından kaçırdı: 'Bir sen eksiktin, defterler zaten kanıyor!' Defterler. Galerinin parası birilerinin cebine akıyordu ve bu ben değildim — ben zaten para göremiyordum ki.\"",
+        "en": "\"My contract was highway robbery: seventy percent to the gallery. But you know the funny part? Last month, mid-shout, Selim let it slip: 'You're the least of it, the books are already bleeding!' The books. Gallery money was leaking into someone's pocket, and it wasn't mine — I never saw any money to begin with.\""
+      },
+      "choices": [{ "id": "m1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "corridor-press",
+      "text": {
+        "tr": "Tempo duruyor. \"Sigara içiyordum. Balkonda.\" Gözleri sağa kayıyor — balkon koridorun öbür ucunda.",
+        "en": "The drumming stops. \"I was smoking. On the balcony.\" His eyes flick right — the balcony is at the far end of the corridor."
+      },
+      "choices": [
+        { "id": "cp1", "text": { "tr": "Balkon kamera açısında değil. Tekrar sor.", "en": "The balcony isn't in the camera's view. Ask again." }, "next": "corridor-truth" },
+        { "id": "cp2", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }
+      ]
+    },
+    {
+      "id": "corridor-truth",
+      "text": {
+        "tr": "\"...Tamam. Çalışma odasına girecektim. Sözleşmemin tek ıslak imzalı kopyası o çekmecede. Sözleşme yoksa dava da yok, anladınız mı? Ama giremedim — kapının önü hiç boş kalmadı. Önce Selim içerideydi, sonra... sonra birini gördüm.\"",
+        "en": "\"...Fine. I was going to get into the study. The only wet-signed copy of my contract is in that drawer. No contract, no lawsuit, see? But I never got in — the door was never clear. First Selim was inside, then... then I saw someone.\""
+      },
+      "choices": [
+        { "id": "ct1", "text": { "tr": "Kimi gördün?", "en": "Who did you see?" }, "next": "saw-someone" }
+      ]
+    },
+    {
+      "id": "saw-someone",
+      "text": {
+        "tr": "\"Dokuz buçuk civarıydı. Merdivenden çıkan birinin silüetini gördüm, elinde tepsi vardı. Servis sandım, çekildim. Ama servis personeli merdivende topuk sesi çıkarmaz, dedektif. Bu kadın topukluydu.\"",
+        "en": "\"Around half past nine. I saw a silhouette coming up the stairs, tray in hand. I assumed it was service and stepped back. But service staff don't click heels on the stairs, detective. This woman wore heels.\""
+      },
+      "choices": [{ "id": "ss1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "contract-confess",
+      "text": {
+        "tr": "Uzun bir sessizlik. \"Cesedi bulduklarında koridordaki kargaşada... içeri girdim. Otuz saniye. Çekmeceyi açtım, sözleşmeyi aradım — bulamadım. Selim ölmüştü zaten, yemin ederim. Ona dokunmadım bile. Sadece kâğıdımı istiyordum.\" Ellerine bakıyor. \"Bir ölünün odasını karıştırdım. Bununla yaşayacağım.\"",
+        "en": "A long silence. \"When they found the body, in the chaos in the corridor... I slipped in. Thirty seconds. I opened the drawer, looked for the contract — couldn't find it. Selim was already dead, I swear. I didn't even touch him. I just wanted my paper back.\" He stares at his hands. \"I ransacked a dead man's room. I'll live with that.\""
+      },
+      "choices": [{ "id": "cc1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "about-ferda",
+      "text": {
+        "tr": "\"Ferda beni keşfetti, sergimi o kurdu. Ona borçluyum. Ama şunu da söyleyeyim: o sözleşmeyi hazırlayan avukatı Ferda önerdi. Beni koruyormuş gibi yapıp Selim'in şartlarını imzalattı. O gülüşün arkasında hesap makinesi var, dedektif.\"",
+        "en": "\"Ferda discovered me, built my exhibition. I owe her. But I'll say this: the lawyer who drafted that contract was Ferda's recommendation. She played protector while getting me to sign Selim's terms. Behind that smile there's a calculator, detective.\""
+      },
+      "choices": [{ "id": "af1", "text": { "tr": "Devam et", "en": "Go on" }, "next": "hub" }]
+    },
+    {
+      "id": "farewell",
+      "text": {
+        "tr": "\"Bulduğunuzda söyleyin. Katilin portresini yapacağım — sergiye koyarım.\"",
+        "en": "\"Tell me when you find them. I'll paint the killer's portrait — it'll hang in the exhibition.\""
+      },
+      "choices": []
+    }
+  ]
+}
