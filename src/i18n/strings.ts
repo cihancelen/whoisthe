@@ -33,6 +33,10 @@ const tr: Dict = {
   'nav.notebook': 'Defter',
   'nav.menu': 'Menü',
 
+  'dialogue.repeat0': 'Bunu zaten sordunuz ama peki —',
+  'dialogue.repeat1': 'Tekrar ediyorum:',
+  'dialogue.repeat2': 'Az önce de söyledim —',
+
   'desk.objectives': 'Hedefler',
   'desk.victim': 'Kurban',
   'desk.map': 'Harita',
@@ -200,6 +204,10 @@ const en: Dict = {
   'nav.people': 'People',
   'nav.notebook': 'Notebook',
   'nav.menu': 'Menu',
+
+  'dialogue.repeat0': "You've already asked, but fine —",
+  'dialogue.repeat1': "I'll say it again:",
+  'dialogue.repeat2': 'As I just said —',
 
   'desk.objectives': 'Objectives',
   'desk.victim': 'Victim',

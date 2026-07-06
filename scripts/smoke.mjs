@@ -38,6 +38,22 @@ async function clickText(selector, text) {
   await sleep(350);
 }
 
+/** Daktilo efektini atlayıp hedef seçim görünene dek bekler, sonra tıklar. */
+async function clickChoice(text) {
+  await page.waitForFunction(
+    (t) => {
+      const log = document.querySelector('.dialogue-log');
+      if (log) log.click(); // yazımı atla
+      return [...document.querySelectorAll('.dialogue-choice, .dialogue-choices .btn')].some((n) =>
+        n.textContent.includes(t),
+      );
+    },
+    { polling: 200, timeout: 8000 },
+    text,
+  );
+  await clickText('.dialogue-choice, .dialogue-choices .btn', text);
+}
+
 await page.goto(BASE, { waitUntil: 'networkidle0' });
 await sleep(400);
 await shot('main-menu');
@@ -76,15 +92,15 @@ await sleep(250);
 await clickText('.btn', 'Sorgula');
 await page.waitForSelector('.dialogue-log', { timeout: 5000 });
 await shot('dialogue');
-await clickText('.dialogue-choice', 'Sorguya başla');
-await clickText('.dialogue-choice', 'kamera var mı');
+await clickChoice('Sorguya başla');
+await clickChoice('kamera var mı');
 await sleep(400);
 await shot('dialogue-cctv');
-const cctvToast = await page.evaluate(() => document.body.textContent.includes('Kamera Kaydı'));
 // Sorguyu tamamla (dialogue/complete -> suçlama kapısı açılır)
-await clickText('.dialogue-choice', 'Devam et');
-await clickText('.dialogue-choice', 'Sorguyu bitir');
-await clickText('.dialogue-choices .btn', 'Sorguyu Bitir');
+await clickChoice('Devam et');
+const cctvToast = await page.evaluate(() => document.body.textContent.includes('Kamera Kaydı'));
+await clickChoice('Sorguyu bitir');
+await clickChoice('Sorguyu Bitir');
 await page.waitForSelector('.person-item', { timeout: 5000 });
 
 // Zaman çizelgesi

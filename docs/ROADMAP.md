@@ -35,15 +35,26 @@ Ses/müzik, gerçek görsel assetler (şu an prosedürel), yeni vakalar.
 Steam (Electron/Tauri), mobil (Capacitor). Veri katmanı motor-bağımsız olduğu için
 yalnızca kabuk çalışması.
 
-## 🔬 Planlanan spike
+### Faz 8 — Oyunlaştırılmış sunum (dünya-öncelikli) ⭐ yön kararı
+**Karar (2026-07-06, oyuncu geri bildirimi):** Mevcut hâl "uygulama gibi" —
+hedef, bütün oyunun Papers Please / Clash of Clans hissinde third-person 2D
+deneyim olması. Dünya görünümü ana sahne olur (mekânda yürü → kişiye/delile
+git), sekmeli ekranlar oyun-içi nesnelere bağlanan katmanlara dönüşür
+(pano duvarda, defter elde). Gerçek 2D texture/tilemap pipeline'ı bu fazda
+gelir; "sıfır binary" asset kararı burada resmen sonlanır.
 
-### Kuş bakışı dünya görünümü (`spike/topdown-view`)
-Faz 3 biter bitmez, ayrı branch'te 1-2 günlük süre sınırlı deneme: tek bir mekân
-kuş bakışı (2D texture/tilemap) çizilir, oyuncu yürüyüp hotspot'a değince mevcut
-diyalog/delil ekranı açılır. Cevaplanacak sorular: motor gerçekten görünümden
-bağımsız mı, `Condition` sistemi mekânsal etkileşimi ifade edebiliyor mu, `move`
-gibi yeni aksiyon tipleri gerekiyor mu? Olumluysa ROADMAP'e "Faz 8 — Dünya
-görünümü" olarak girer; "sıfır binary" asset kararı da o noktada yeniden tartılır.
+Ön çalışma tamam: `spike/topdown-view` branch'inde tek mekân canvas görünümü
+doğrulandı — motor görünümden bağımsız çıktı (engine'e dokunulmadı), hotspot
+kapıları mevcut `Condition` diliyle çözüldü, `move` aksiyonu tek oyuncuda
+gerekmedi (multiplayer için presence kanalı notu düşüldü). Duman testi:
+`scripts/world-smoke.mjs`.
+
+## 🎭 Sürekli iş — sorgu gerçekçiliği
+İlk adım tamamlandı (main): NPC cevaptan önce "düşünüyor" (nokta animasyonu),
+cevap daktilo efektiyle akar (tıklayınca atlanır), sorulmuş sorular soluklaşıp
+✓ alır, tekrarında NPC "az önce söyledim" tonuyla yanıtlar; düğüm etkileri
+cevap bitince işlenir (bildirim konuşmanın önüne geçmez). Sonraki adımlar
+Faz 5 ile birleşir: AI destekli serbest cevaplar, ruh hâli/baskı sistemi.
 
 ---
 
