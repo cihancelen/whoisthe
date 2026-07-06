@@ -12,11 +12,13 @@ ekran yaşam döngüsü, investigation board, save sistemi.
 Suçlama ekranı (suçlu + kilit delil seçimi, savcı hükmü) ve dereceli son
 (S/A/B/C dedektif rütbesi).
 
-## ⏳ Sıradaki fazlar
+### Faz 3 — Test altyapısı
+Vitest ile motor birim testleri: koşul değerlendirici (`conditions.test.ts`),
+reducer + kilit değerlendirme + suçlama (`CaseStore.test.ts`), rütbe
+(`grading.test.ts`). `npm test` ile koşar; `scripts/smoke.mjs` uçtan uca
+duman testi olarak durur.
 
-### Faz 3 — Test altyapısı *(söz verilmiş ilk aday)*
-Vitest ile motor birim testleri: koşul değerlendirici, reducer. Şu an yalnızca
-`scripts/smoke.mjs` duman testi var.
+## ⏳ Sıradaki fazlar
 
 ### Faz 4 — Multiplayer
 Gerçek ağ katmanı (oda/relay) ve sıra tabanlı local multiplayer UI.
@@ -32,6 +34,16 @@ Ses/müzik, gerçek görsel assetler (şu an prosedürel), yeni vakalar.
 ### Faz 7 — Platform paketleme
 Steam (Electron/Tauri), mobil (Capacitor). Veri katmanı motor-bağımsız olduğu için
 yalnızca kabuk çalışması.
+
+## 🔬 Planlanan spike
+
+### Kuş bakışı dünya görünümü (`spike/topdown-view`)
+Faz 3 biter bitmez, ayrı branch'te 1-2 günlük süre sınırlı deneme: tek bir mekân
+kuş bakışı (2D texture/tilemap) çizilir, oyuncu yürüyüp hotspot'a değince mevcut
+diyalog/delil ekranı açılır. Cevaplanacak sorular: motor gerçekten görünümden
+bağımsız mı, `Condition` sistemi mekânsal etkileşimi ifade edebiliyor mu, `move`
+gibi yeni aksiyon tipleri gerekiyor mu? Olumluysa ROADMAP'e "Faz 8 — Dünya
+görünümü" olarak girer; "sıfır binary" asset kararı da o noktada yeniden tartılır.
 
 ---
 

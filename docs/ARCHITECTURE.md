@@ -93,5 +93,12 @@ ve formül ileride değişse bile eski kayıtların rütbesi tarihsel olarak kor
 - Gerçek ağ katmanı (arayüz hazır: `Transport`)
 - Sıra tabanlı local multiplayer UI (aksiyonlarda `by: playerId` alanı hazır)
 - Ses/müzik, gerçek görsel assetler
-- Test altyapısı: şimdilik `scripts/smoke.mjs` uçtan uca duman testi; motor birim
-  testleri (koşul değerlendirici, reducer) bir sonraki sprintte Vitest ile
+
+## 11. Test stratejisi
+
+İki katman: `npm test` → Vitest birim testleri motoru kapsar (koşul
+değerlendirici, reducer, kilit zinciri, suçlama/rütbe, kayıt migrasyonu);
+`npm run test:smoke` → `scripts/smoke.mjs` tarayıcıda uçtan uca duman testi.
+Testler `src/engine/*.test.ts` olarak kodun yanında yaşar; ortak vaka kurgusu
+`test-fixture.ts`. UI ekranları bilinçli olarak birim test dışıdır — davranış
+motorda toplandığı için ekranlar ince kalır, smoke testi yeterli görülür.
