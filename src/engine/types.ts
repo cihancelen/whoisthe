@@ -116,8 +116,8 @@ export interface LocationData {
 
 export interface WorldHotspot {
   id: string;
-  kind: 'character' | 'evidence';
-  /** kind'a göre characterId veya evidenceId. */
+  kind: 'character' | 'evidence' | 'nav';
+  /** kind'a göre characterId, evidenceId veya ekran adı (nav: masa→dashboard, duvar panosu→board…). */
   refId: string;
   /** Tile koordinatı (sol üst köşe 0,0). */
   x: number;

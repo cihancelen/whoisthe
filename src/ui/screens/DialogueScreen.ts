@@ -32,6 +32,8 @@ const REPEAT_PREFIX_COUNT = 3;
 
 export class DialogueScreen extends CaseScreen {
   private characterId = '';
+  /** Sorgu bitince dönülecek ekran — dünyadan gelindiyse dünyaya. */
+  private returnTo = 'people';
   private dialogue: DialogueData | null = null;
   private currentNodeId = '';
   private logEl!: HTMLElement;
@@ -46,6 +48,7 @@ export class DialogueScreen extends CaseScreen {
 
   override onEnter(params: ScreenParams): void {
     this.characterId = params.characterId ?? '';
+    this.returnTo = params.from === 'world' ? 'world' : 'people';
     const character = this.session.caseData.characters.find((c) => c.id === this.characterId);
     if (!character?.dialogueId) {
       this.ctx.screens.navigate('people');
@@ -216,7 +219,7 @@ export class DialogueScreen extends CaseScreen {
           text: i18n.t('dialogue.end'),
           onClick: () => {
             this.session.dispatch({ type: 'dialogue/complete', characterId: this.characterId });
-            this.ctx.screens.navigate('people');
+            this.ctx.screens.navigate(this.returnTo);
           },
         }),
       );

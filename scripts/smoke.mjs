@@ -63,8 +63,11 @@ await clickText('.menu-item', 'Vaka Seç');
 await page.waitForSelector('.case-card', { timeout: 5000 });
 await shot('case-select');
 
-// Vakayı başlat
+// Vakayı başlat — dünya-öncelikli sunum: mekânda başlar
 await clickText('.case-card .btn--primary', 'Soruşturmayı Başlat');
+await page.waitForSelector('.world-canvas', { timeout: 5000 });
+await shot('world');
+await clickText('.case-nav__tab', 'Masa');
 await page.waitForSelector('.desk', { timeout: 5000 });
 await shot('dashboard');
 
@@ -152,6 +155,8 @@ const continueEnabled = await page.evaluate(() => {
   return item && !item.disabled;
 });
 await clickText('.menu-item', 'Devam Et');
+await page.waitForSelector('.world-canvas', { timeout: 5000 });
+await clickText('.case-nav__tab', 'Masa');
 await page.waitForSelector('.desk', { timeout: 5000 });
 await shot('resume-dashboard');
 // pano durumu korunmuş mu

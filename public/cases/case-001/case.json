@@ -512,7 +512,10 @@
         "x": 17,
         "y": 9,
         "requires": { "type": "dialogue-node", "characterId": "meral", "nodeId": "lawyer-reveal" }
-      }
+      },
+      { "id": "hs-desk", "kind": "nav", "refId": "dashboard", "x": 5, "y": 7 },
+      { "id": "hs-board", "kind": "nav", "refId": "board", "x": 10, "y": 0 },
+      { "id": "hs-notebook", "kind": "nav", "refId": "notebook", "x": 13, "y": 3 }
     ]
   },
   "solution": {

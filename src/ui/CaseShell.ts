@@ -18,8 +18,9 @@ interface TabDef {
 }
 
 const TABS: TabDef[] = [
-  { screen: 'dashboard', labelKey: 'nav.desk', icon: 'folder' },
+  // Dünya-öncelikli sunum: mekân ilk sekme, vaka orada başlar (Faz 8).
   { screen: 'world', labelKey: 'nav.world', icon: 'map' },
+  { screen: 'dashboard', labelKey: 'nav.desk', icon: 'folder' },
   { screen: 'board', labelKey: 'nav.board', icon: 'board' },
   { screen: 'evidence', labelKey: 'nav.evidence', icon: 'box' },
   { screen: 'timeline', labelKey: 'nav.timeline', icon: 'clock' },

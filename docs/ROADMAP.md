@@ -51,8 +51,13 @@ kapılandı (yeni koşul tipi gerekmedi); `move` aksiyonu tek oyuncuda
 gerekmedi — multiplayer'da oyuncu konumu için state yerine hafif presence
 kanalı notu düşüldü. Duman testi: `scripts/world-smoke.mjs`.
 
-**Kalanlar:** gerçek texture/tilemap pipeline'ı, tüm mekânlar + mekânlar
-arası geçiş, click-to-move ve mobil dokunmatik kontrol.
+**Adım 1 tamamlandı (main):** dünya ana sahne — vaka mekânda başlar, Mekân
+ilk sekme; `nav` hotspot'larıyla diegetik geçişler (masadaki [M] → Masa,
+duvardaki [P] → Pano, sehpadaki [D] → Defter); sorgu bitince dünyaya dönülür.
+
+**Kalanlar:** gerçek texture/tilemap pipeline'ı (adım 2), tüm mekânlar +
+mekânlar arası geçiş, click-to-move ve mobil dokunmatik kontrol, kalan
+ekranların (Deliller/Zaman/Kişiler) diegetik karşılıkları.
 
 ## 🎭 Sürekli iş — sorgu gerçekçiliği
 İlk adım tamamlandı (main): NPC cevaptan önce "düşünüyor" (nokta animasyonu),

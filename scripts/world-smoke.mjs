@@ -41,13 +41,10 @@ await sleep(400);
 await clickText('.menu-item', 'Vaka Seç');
 await page.waitForSelector('.case-card', { timeout: 5000 });
 await clickText('.case-card .btn--primary', 'Soruşturmayı Başlat');
-await page.waitForSelector('.desk', { timeout: 5000 });
-
-// Mekân sekmesi görünür mü?
+// Dünya-öncelikli: vaka doğrudan mekânda başlar
+await page.waitForSelector('.world-canvas', { timeout: 5000 });
 const tabVisible = await page.evaluate(() =>
   [...document.querySelectorAll('.case-nav__tab')].some((t) => t.textContent.includes('Mekân')));
-await clickText('.case-nav__tab', 'Mekân');
-await page.waitForSelector('.world-canvas', { timeout: 5000 });
 await sleep(500);
 await page.screenshot({ path: SHOTS + 'w1-world-enter.png' });
 
@@ -81,6 +78,18 @@ const examinedInList = await page.evaluate(() =>
   [...document.querySelectorAll('.evidence-card')].some((c) =>
     c.textContent.includes('Davetli') && !c.textContent.includes('Kilitli')));
 
-console.log(JSON.stringify({ tabVisible, promptGuest, promptAfterExamine, promptMeral, examinedInList, errors }, null, 2));
+// Nav hotspot: mekâna dön (spawn'a döner), masaya yürü → Masa ekranı açılmalı
+await clickText('.case-nav__tab', 'Mekân');
+await page.waitForSelector('.world-canvas', { timeout: 5000 });
+await sleep(300);
+await hold('a', 1030);
+await hold('w', 420);
+const promptDesk = await prompt();
+await page.screenshot({ path: SHOTS + 'w6-near-desk.png' });
+await page.keyboard.press('e');
+await page.waitForSelector('.desk', { timeout: 5000 });
+const deskOpened = true;
+
+console.log(JSON.stringify({ tabVisible, promptGuest, promptAfterExamine, promptMeral, examinedInList, promptDesk, deskOpened, errors }, null, 2));
 await browser.close();
 process.exit(errors.length ? 1 : 0);

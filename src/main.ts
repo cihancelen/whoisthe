@@ -82,7 +82,8 @@ function boot(): void {
       ctx.session = session;
       session.flushSave();
       save.saveGlobals({ ...save.loadGlobals(), lastCaseId: caseId });
-      screens.navigate('dashboard');
+      // Dünya-öncelikli sunum (Faz 8): sahnesi olan vaka mekânda başlar.
+      screens.navigate(data.world ? 'world' : 'dashboard');
     },
 
     endSession() {

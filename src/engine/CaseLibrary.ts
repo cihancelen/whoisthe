@@ -109,8 +109,10 @@ function validateCase(data: CaseData, dialogues: Map<string, DialogueData>): voi
     for (const [i, row] of w.tiles.entries()) {
       if (row.length !== cols) warn(`World tile satırı ${i} eşit uzunlukta değil`);
     }
+    const navScreens = new Set(['dashboard', 'board', 'evidence', 'timeline', 'people', 'notebook', 'accuse']);
     for (const spot of w.hotspots) {
-      const pool = spot.kind === 'character' ? characterIds : evidenceIds;
+      const pool =
+        spot.kind === 'character' ? characterIds : spot.kind === 'evidence' ? evidenceIds : navScreens;
       if (!pool.has(spot.refId)) warn(`World hotspot ${spot.id} olmayan referansa bağlı: ${spot.refId}`);
       if (spot.x < 0 || spot.y < 0 || spot.x >= cols || spot.y >= w.tiles.length) {
         warn(`World hotspot ${spot.id} harita dışında: ${spot.x},${spot.y}`);

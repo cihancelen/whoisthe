@@ -21,6 +21,16 @@ const RADIUS = 0.32; // oyuncu yarıçapı (tile)
 const REACH = 1.25; // etkileşim menzili (tile)
 const SOLID = '#tpw';
 
+/** nav hotspot'larının ekran adı → sekme etiketi eşlemesi. */
+const NAV_LABEL_KEYS: Record<string, string> = {
+  dashboard: 'nav.desk',
+  board: 'nav.board',
+  evidence: 'nav.evidence',
+  timeline: 'nav.timeline',
+  people: 'nav.people',
+  notebook: 'nav.notebook',
+};
+
 interface HotspotView {
   spot: WorldHotspot;
   label: string;
@@ -145,6 +155,11 @@ export class WorldScreen extends CaseScreen {
             examined: false,
           };
         }
+        if (h.kind === 'nav') {
+          const labelKey = NAV_LABEL_KEYS[h.refId];
+          const label = labelKey ? i18n.t(labelKey) : h.refId;
+          return { spot: h, label, hue: null, initials: label.slice(0, 1).toUpperCase(), examined: false };
+        }
         const ev = caseData.evidence.find((e) => e.id === h.refId);
         return {
           spot: h,
@@ -174,7 +189,12 @@ export class WorldScreen extends CaseScreen {
     const near = this.near;
     if (!near) return;
     if (near.spot.kind === 'character') {
-      this.ctx.screens.navigate('dialogue', { characterId: near.spot.refId });
+      // Sorgu bitince dünyaya dönülsün (bkz. DialogueScreen `from` paramı).
+      this.ctx.screens.navigate('dialogue', { characterId: near.spot.refId, from: 'world' });
+      return;
+    }
+    if (near.spot.kind === 'nav') {
+      this.ctx.screens.navigate(near.spot.refId);
       return;
     }
     if (!near.examined) {
@@ -229,13 +249,17 @@ export class WorldScreen extends CaseScreen {
       this.promptEl.style.display = 'none';
       return;
     }
-    const verb =
-      near.spot.kind === 'character'
-        ? i18n.t('world.talk')
-        : near.examined
-          ? i18n.t('world.examined')
-          : i18n.t('world.examine');
-    this.promptEl.textContent = near.examined ? `${verb} ✓ — ${near.label}` : `[E] ${verb} — ${near.label}`;
+    if (near.spot.kind === 'nav') {
+      this.promptEl.textContent = `[E] ${near.label}`;
+    } else {
+      const verb =
+        near.spot.kind === 'character'
+          ? i18n.t('world.talk')
+          : near.examined
+            ? i18n.t('world.examined')
+            : i18n.t('world.examine');
+      this.promptEl.textContent = near.examined ? `${verb} ✓ — ${near.label}` : `[E] ${verb} — ${near.label}`;
+    }
     this.promptEl.style.display = 'block';
     this.positionPrompt(near);
   }
@@ -380,6 +404,30 @@ export class WorldScreen extends CaseScreen {
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillText(h.initials, cx, cy + 0.5);
+      return;
+    }
+
+    if (h.spot.kind === 'nav') {
+      // Etkileşimli mobilya işareti: pirinç plaka + baş harf
+      g.fillStyle = '#241d13';
+      g.beginPath();
+      g.roundRect(cx - 10, cy - 10, 20, 20, 5);
+      g.fill();
+      g.strokeStyle = active ? '#e8ddcd' : this.gold;
+      g.lineWidth = 2;
+      g.stroke();
+      g.fillStyle = this.gold;
+      g.font = '700 11px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(h.initials, cx, cy + 0.5);
+      g.strokeStyle = this.gold;
+      g.globalAlpha = 0.6;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.arc(cx, cy, 15 + pulse, 0, Math.PI * 2);
+      g.stroke();
+      g.globalAlpha = 1;
       return;
     }
 
