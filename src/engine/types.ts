@@ -128,6 +128,8 @@ export interface WorldHotspot {
 
 export interface WorldData {
   locationId: string;
+  /** public/assets/world/<tileset>/ klasörü; yoksa 'base'. */
+  tileset?: string;
   /** Satır dizisi; her karakter bir tile. Tüm satırlar eşit uzunlukta olmalı. */
   tiles: string[];
   spawn: { x: number; y: number };

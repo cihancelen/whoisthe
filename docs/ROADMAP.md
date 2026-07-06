@@ -55,9 +55,15 @@ kanalı notu düşüldü. Duman testi: `scripts/world-smoke.mjs`.
 ilk sekme; `nav` hotspot'larıyla diegetik geçişler (masadaki [M] → Masa,
 duvardaki [P] → Pano, sehpadaki [D] → Defter); sorgu bitince dünyaya dönülür.
 
-**Kalanlar:** gerçek texture/tilemap pipeline'ı (adım 2), tüm mekânlar +
-mekânlar arası geçiş, click-to-move ve mobil dokunmatik kontrol, kalan
-ekranların (Deliller/Zaman/Kişiler) diegetik karşılıkları.
+**Adım 2 tamamlandı (main):** texture pipeline — SVG texture'lar
+(`public/assets/world/<tileset>/`, feTurbulence dokulu ahşap/kumaş; metin
+tabanlı kaldığı için depo hâlâ binarysiz), tek seferlik offscreen sahne
+render'ı, yön + yürüme salınımlı oyuncu sprite'ı, hue-tonlu karakter
+sprite'ları. Asset yüklenemezse prosedürel çizime düşer (`WorldAssets.ts`).
+
+**Kalanlar:** tüm mekânlar + mekânlar arası geçiş, click-to-move ve mobil
+dokunmatik kontrol, kalan ekranların (Deliller/Zaman/Kişiler) diegetik
+karşılıkları, el yapımı/üretilmiş nihai art asset'leri.
 
 ## 🎭 Sürekli iş — sorgu gerçekçiliği
 İlk adım tamamlandı (main): NPC cevaptan önce "düşünüyor" (nokta animasyonu),

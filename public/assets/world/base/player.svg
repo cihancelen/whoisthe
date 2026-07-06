@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- Güneye (aşağı) bakar; oyun içinde hareket yönüne döndürülür. -->
+  <ellipse cx="38" cy="82" rx="7" ry="5" fill="#15100b"/>
+  <ellipse cx="58" cy="82" rx="7" ry="5" fill="#15100b"/>
+  <path d="M48 22 C68 22 76 36 76 52 C76 68 66 80 48 80 C30 80 20 68 20 52 C20 36 28 22 48 22Z" fill="#232e3a"/>
+  <path d="M48 22 C68 22 76 36 76 52 C76 68 66 80 48 80 C30 80 20 68 20 52 C20 36 28 22 48 22Z" fill="none" stroke="#131b24" stroke-width="3"/>
+  <path d="M48 26 L48 76" stroke="#1a232e" stroke-width="3" opacity="0.7"/>
+  <circle cx="22" cy="54" r="8" fill="#1d2732"/>
+  <circle cx="74" cy="54" r="8" fill="#1d2732"/>
+  <!-- Fötr şapka -->
+  <ellipse cx="48" cy="46" rx="19" ry="17" fill="#1c1712"/>
+  <ellipse cx="48" cy="46" rx="19" ry="17" fill="none" stroke="#0f0b08" stroke-width="2"/>
+  <circle cx="48" cy="44" r="11" fill="#2b2219"/>
+  <circle cx="48" cy="44" r="12.5" fill="none" stroke="#a83232" stroke-width="3.5"/>
+  <path d="M40 36 C44 33 52 33 56 36" stroke="#3a2e21" stroke-width="2.5" fill="none"/>
+</svg>

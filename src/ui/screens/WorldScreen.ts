@@ -14,6 +14,7 @@ import type { AppContext } from '../AppContext';
 import type { ScreenParams } from '../../core/ScreenManager';
 import type { WorldData, WorldHotspot } from '../../engine/types';
 import { evaluateCondition } from '../../engine/conditions';
+import { WorldAssets } from '../world/WorldAssets';
 
 const TILE = 48;
 const SPEED = 5; // tile/sn
@@ -57,6 +58,13 @@ export class WorldScreen extends CaseScreen {
   private disposers: Array<() => void> = [];
   private accent = '#a83232';
   private gold = '#b98a44';
+  private assets = new WorldAssets();
+  /** Texture'lar hazır olunca bir kez çizilen statik sahne (dpr çözünürlüğünde). */
+  private scene: HTMLCanvasElement | null = null;
+  private dpr = 1;
+  private facing = Math.PI / 2; // güneye bakar
+  private moving = false;
+  private bobT = 0;
 
   constructor(ctx: AppContext) {
     super(ctx, 'world');
@@ -81,14 +89,20 @@ export class WorldScreen extends CaseScreen {
     this.gold = tokens.getPropertyValue('--gold').trim() || this.gold;
 
     this.canvas = el('canvas', { class: 'world-canvas' });
-    const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = this.cols * TILE * dpr;
-    this.canvas.height = this.rows * TILE * dpr;
+    this.dpr = window.devicePixelRatio || 1;
+    this.canvas.width = this.cols * TILE * this.dpr;
+    this.canvas.height = this.rows * TILE * this.dpr;
     this.canvas.style.aspectRatio = `${this.cols * TILE} / ${this.rows * TILE}`;
     const g = this.canvas.getContext('2d');
     if (!g) return;
     this.g = g;
-    g.scale(dpr, dpr);
+    g.scale(this.dpr, this.dpr);
+
+    // Texture'lar arka planda yüklenir; gelene dek prosedürel çizim çalışır.
+    const hues = [...new Set(this.session.caseData.characters.map((c) => c.portrait.hue))];
+    void this.assets.load(world.tileset ?? 'base', hues).then(() => {
+      if (this.world && this.assets.ready) this.buildScene();
+    });
 
     this.promptEl = el('div', { class: 'world-prompt', style: { display: 'none' } });
     this.stage = el('div', { class: 'world-stage' }, this.canvas, this.promptEl);
@@ -220,6 +234,13 @@ export class WorldScreen extends CaseScreen {
       dx *= Math.SQRT1_2;
       dy *= Math.SQRT1_2;
     }
+    if (dx !== 0 || dy !== 0) {
+      this.facing = Math.atan2(dy, dx);
+      this.moving = true;
+      this.bobT += dt * 12;
+    } else {
+      this.moving = false;
+    }
     const nx = this.px + dx * SPEED * dt;
     const ny = this.py + dy * SPEED * dt;
     if (!this.blocked(nx, this.py)) this.px = nx;
@@ -277,14 +298,59 @@ export class WorldScreen extends CaseScreen {
 
   private draw(time: number): void {
     const g = this.g;
-    for (let y = 0; y < this.rows; y++) {
-      for (let x = 0; x < this.cols; x++) {
-        this.drawTile(g, this.tileAt(x, y), x, y);
+    if (this.scene) {
+      g.drawImage(this.scene, 0, 0, this.cols * TILE, this.rows * TILE);
+    } else {
+      for (let y = 0; y < this.rows; y++) {
+        for (let x = 0; x < this.cols; x++) {
+          this.drawTile(g, this.tileAt(x, y), x, y);
+        }
       }
     }
     for (const h of this.hotspots) this.drawHotspot(g, h, time);
     this.drawPlayer(g);
     this.drawVignette(g);
+  }
+
+  /** Texture'lar hazır: statik sahneyi bir kez dpr çözünürlüğünde çiz. */
+  private buildScene(): void {
+    const scene = document.createElement('canvas');
+    scene.width = this.cols * TILE * this.dpr;
+    scene.height = this.rows * TILE * this.dpr;
+    const g = scene.getContext('2d');
+    if (!g) return;
+    g.scale(this.dpr, this.dpr);
+
+    for (let y = 0; y < this.rows; y++) {
+      for (let x = 0; x < this.cols; x++) {
+        const ch = this.tileAt(x, y);
+        const px = x * TILE;
+        const py = y * TILE;
+        const base = ch === '#' || ch === 'w' ? ch : ch === 'r' ? 'r' : '.';
+        const baseImg = this.assets.tile(base);
+        if (!baseImg) {
+          this.drawTile(g, ch, x, y);
+          continue;
+        }
+        g.drawImage(baseImg, px, py, TILE, TILE);
+        // Hafif damalı varyasyon — tekrar eden dokuyu kırar.
+        if (base === '.' && (x + y) % 2 === 0) {
+          g.fillStyle = 'rgba(0,0,0,0.05)';
+          g.fillRect(px, py, TILE, TILE);
+        }
+        if (ch === 't' || ch === 'p') {
+          const objImg = this.assets.tile(ch);
+          if (objImg) g.drawImage(objImg, px, py, TILE, TILE);
+          else this.drawTile(g, ch, x, y);
+        }
+        if (ch === 'r') this.drawRugBorder(g, x, y);
+        if (ch === '#' && this.tileAt(x, y + 1) !== '#' && this.tileAt(x, y + 1) !== 'w') {
+          g.fillStyle = '#2a231c';
+          g.fillRect(px, py + TILE - 6, TILE, 6);
+        }
+      }
+    }
+    this.scene = scene;
   }
 
   private drawTile(g: CanvasRenderingContext2D, ch: string, tx: number, ty: number): void {
@@ -390,6 +456,20 @@ export class WorldScreen extends CaseScreen {
       g.beginPath();
       g.ellipse(cx, cy + 12, 12, 5, 0, 0, Math.PI * 2);
       g.fill();
+
+      const sprite = h.hue !== null ? this.assets.actor(h.hue) : undefined;
+      if (sprite) {
+        g.drawImage(sprite, cx - 24, cy - 24, 48, 48);
+        g.strokeStyle = active ? this.gold : color;
+        g.lineWidth = active ? 3 : 1.5;
+        g.globalAlpha = active ? 1 : 0.55;
+        g.beginPath();
+        g.arc(cx, cy, 20 + pulse, 0, Math.PI * 2);
+        g.stroke();
+        g.globalAlpha = 1;
+        return;
+      }
+
       g.fillStyle = `hsl(${h.hue ?? 0} 30% 24%)`;
       g.beginPath();
       g.arc(cx, cy, 13, 0, Math.PI * 2);
@@ -470,6 +550,18 @@ export class WorldScreen extends CaseScreen {
     g.beginPath();
     g.ellipse(cx, cy + 11, 12, 5, 0, 0, Math.PI * 2);
     g.fill();
+
+    const sprite = this.assets.player();
+    if (sprite) {
+      // Sprite güneye bakar; hareket yönüne döndür, yürürken hafif salın.
+      const bob = this.moving ? Math.sin(this.bobT) * 1.3 : 0;
+      g.save();
+      g.translate(cx, cy + bob);
+      g.rotate(this.facing - Math.PI / 2);
+      g.drawImage(sprite, -26, -26, 52, 52);
+      g.restore();
+      return;
+    }
     // Palto — omuz silüeti
     g.fillStyle = '#232e3a';
     g.beginPath();

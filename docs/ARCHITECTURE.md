@@ -70,9 +70,16 @@ veya dosya sistemi yalnızca bu sınıfı değiştirir.
 
 Design token'lar (`styles/tokens.css`) tek gerçek kaynak: is grisi yüzeyler, dedektif
 kırmızısı (`--accent`), pirinç vurgu (`--gold`), serif display font (dosya/başlık hissi).
-Asset stratejisi: **sıfır binary** — portreler baş harf + hue ile prosedürel, ikonlar
+Asset stratejisi: **binarysiz depo** — portreler baş harf + hue ile prosedürel, ikonlar
 inline SVG, harita JSON koordinatlarından çizilir. `image` alanları formatta hazır;
 gerçek görseller geldiğinde içerik tarafından devreye girer.
+
+Faz 8 ile dünya görünümü texture kazandı ama ilke korundu: texture'lar
+`public/assets/world/<tileset>/` altında **SVG** dosyalarıdır (feTurbulence ile
+ahşap/kumaş dokusu) — diff'lenebilir metin olarak kalırlar, tarayıcı Image olarak
+rasterize eder, `WorldAssets` tek seferlik offscreen sahneye çizer. Herhangi bir
+asset eksikse ekran prosedürel çizime düşer; oyun asset'siz de çalışır. Nihai
+el yapımı art (PNG/atlas) geldiğinde yalnızca bu klasör ve `WorldAssets` değişir.
 
 ## 9. Suçlama mekaniği
 
