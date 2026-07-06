@@ -58,5 +58,6 @@ export class GameSession {
     this.flushSave();
     this.disposers.forEach((d) => d());
     this.disposers = [];
+    this.transport.close?.();
   }
 }

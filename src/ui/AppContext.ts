@@ -11,6 +11,7 @@ import type { ScreenManager } from '../core/ScreenManager';
 import type { ToastManager } from '../core/Toast';
 import type { CaseLibrary } from '../engine/CaseLibrary';
 import type { GameSession } from '../engine/GameSession';
+import type { OnlineSession } from '../net/OnlineTransport';
 
 export interface AppContext {
   readonly i18n: I18n;
@@ -19,8 +20,10 @@ export interface AppContext {
   readonly toasts: ToastManager;
   readonly library: CaseLibrary;
   session: GameSession | null;
-  /** Vakayı yükler, kaydı varsa sürdürür, Dashboard'a geçer. */
-  startCase(caseId: string, opts?: { fresh?: boolean }): Promise<void>;
+  /** Aktif çevrimiçi oda kodu (yalnızca online oturumda). */
+  roomCode: string | null;
+  /** Vakayı yükler, kaydı varsa sürdürür, dünyaya/Dashboard'a geçer. */
+  startCase(caseId: string, opts?: { fresh?: boolean; online?: OnlineSession }): Promise<void>;
   /** Aktif oturumu kaydedip kapatır. */
   endSession(): void;
   /** Vaka ekranları için güvenli erişim — oturum yoksa menüye düşer. */

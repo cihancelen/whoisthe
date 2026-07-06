@@ -20,9 +20,18 @@ duman testi olarak durur.
 
 ## ⏳ Sıradaki fazlar
 
-### Faz 4 — Multiplayer
-Gerçek ağ katmanı (oda/relay) ve sıra tabanlı local multiplayer UI.
-`Transport` arayüzü ve aksiyonlardaki `by: playerId` alanı hazır.
+### Faz 4 — Multiplayer *(çekirdek tamamlandı)*
+**Yapıldı (main):** WebSocket relay sunucusu (`server/relay.mjs`, `npm run
+relay`) — oyun kuralı bilmez, aksiyonları sıralayıp herkese yayınlar;
+`OnlineTransport` aynı `Transport` sözleşmesiyle takıldı, oyun kodu tek satır
+değişmedi. Lobisiz akış: oda kur → 4 harfli kodu paylaş → katılan host
+snapshot'ı + aksiyon log'unu replay edip aynı state'e düşer. Pano, delil,
+sorgu, suçlama — her şey otomatik senkron. Oda rozeti kabukta, katılan/ayrılan
+toast'ları var. Duman testi: `scripts/mp-smoke.mjs` (iki tarayıcı, çift yönlü).
+
+**Kalanlar:** dünya sahnesinde diğer oyuncuların görünmesi (presence kanalı),
+kopan bağlantıda yeniden bağlanma, relay'in internete açılması (deploy),
+sıra tabanlı local multiplayer UI.
 
 ### Faz 5 — AI destekli NPC
 DialogueNode sözleşmesini üreten kaynak entegrasyonu (üretilmiş diyalog düğümleri,

@@ -38,6 +38,11 @@ export const ACCUSATION = {
   MAX_EVIDENCE: 5,
 } as const;
 
+export const NET = {
+  /** Relay sunucusu; ?relay=ws://... query paramıyla ezilebilir. */
+  RELAY_URL: 'ws://localhost:8787',
+} as const;
+
 export const UI = {
   TOAST_DURATION_MS: 3800,
   SCREEN_TRANSITION_MS: 240,

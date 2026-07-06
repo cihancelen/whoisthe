@@ -22,6 +22,8 @@ export interface Transport {
   send(action: GameAction): void;
   /** Sıralı, otoriter aksiyon akışı. Store yalnızca burayı dinler. */
   onAction(handler: (action: GameAction) => void): () => void;
+  /** Varsa bağlantıyı kapatır (oturum sonu). */
+  close?(): void;
 }
 
 export class LocalTransport implements Transport {

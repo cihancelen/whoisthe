@@ -67,6 +67,12 @@ export abstract class CaseScreen extends Screen {
           'div',
           { class: 'case-shell__title-group' },
           el('span', { class: 'case-shell__badge', text: this.session.caseData.id.toUpperCase() }),
+          ctx.roomCode
+            ? el('span', {
+                class: 'case-shell__badge case-shell__badge--room',
+                text: i18n.t('mp.roomBadge', { code: ctx.roomCode }),
+              })
+            : null,
           el('h1', { class: 'case-shell__title', text: i18n.lt(this.session.caseData.meta.title) }),
         ),
         el('nav', { class: 'case-nav' }, ...tabs),

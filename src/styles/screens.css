@@ -286,6 +286,43 @@
   font-size: 13.5px;
   flex: 1;
 }
+.mp-form-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.mp-label {
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+.text-input {
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-2);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+  padding: var(--space-2) var(--space-3);
+}
+.text-input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+.mp-card .text-input {
+  width: 100%;
+}
+.mp-code {
+  font-family: var(--font-mono);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+.mp-note {
+  margin-top: var(--space-4);
+  color: var(--text-3);
+  font-size: 12.5px;
+  max-width: 640px;
+}
 
 /* ------------------------------------------------------------- Vaka kabuğu */
 
@@ -317,6 +354,10 @@
   border-radius: 4px;
   padding: 2px 7px;
   white-space: nowrap;
+}
+.case-shell__badge--room {
+  color: #7fa76b;
+  border-color: rgba(127, 167, 107, 0.35);
 }
 .case-shell__title {
   font-family: var(--font-display);

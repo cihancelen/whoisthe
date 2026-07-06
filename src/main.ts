@@ -57,18 +57,35 @@ function boot(): void {
     toasts,
     library,
     session: null,
+    roomCode: null,
 
     async startCase(caseId, opts = {}) {
       ctx.endSession();
       const { data, dialogues } = await library.loadCase(caseId);
 
       if (opts.fresh) save.deleteCaseState(caseId);
-      const state = save.loadCaseState(caseId) ?? createInitialState(caseId, Date.now());
+      // Online katılımda host snapshot'ı yerel kaydın önüne geçer —
+      // herkes aynı deterministik başlangıçtan replay eder.
+      const state =
+        opts.online?.state ?? save.loadCaseState(caseId) ?? createInitialState(caseId, Date.now());
 
-      // Sprint 1: tek yerel oyuncu. Aynı Transport arayüzü ileride online
-      // oturumları taşıyacak (bkz. net/Transport.ts).
-      const transport = new LocalTransport({ id: 'p1', name: 'Dedektif', color: 210 });
+      const transport =
+        opts.online?.transport ?? new LocalTransport({ id: 'p1', name: 'Dedektif', color: 210 });
       const session = new GameSession(data, dialogues, state, transport, save);
+
+      if (opts.online) {
+        ctx.roomCode = opts.online.code;
+        // Snapshot sonrası birikmiş aksiyonları replay et (geç katılım).
+        for (const action of opts.online.log) session.store.apply(action);
+        opts.online.transport.onPlayer((kind, player) => {
+          toasts.show(i18n.t(kind === 'join' ? 'mp.playerJoined' : 'mp.playerLeft', { name: player.name }), 'users');
+        });
+        opts.online.transport.onClose(() => {
+          toasts.show(i18n.t('mp.disconnected'), 'wifi');
+          ctx.endSession();
+          screens.navigate('main-menu');
+        });
+      }
 
       // Motor olaylarını oyuncu bildirimine çevir — UI ekranlarından bağımsız.
       session.store.on('unlocked', (report) => {
@@ -91,6 +108,7 @@ function boot(): void {
         ctx.session.dispose();
         ctx.session = null;
       }
+      ctx.roomCode = null;
     },
 
     requireSession() {

@@ -23,9 +23,12 @@ Oyun durumunu değiştiren her şey serileştirilebilir bir `GameAction`'dır
 (`net/Transport.ts`), transport onaylanan aksiyonu geri yayınlar, `CaseStore.apply()`
 uygular ve `changed` event'i yayar.
 
-- **Bugün:** `LocalTransport` aksiyonu senkron geri yansıtır (tek oyuncu + aynı cihaz).
-- **Yarın:** `OnlineTransport` aynı arayüzle sunucuya gönderir; sunucu sıralı akışı tüm
-  istemcilere dağıtır → herkes deterministik olarak aynı state'e ulaşır. Oyun kodu değişmez.
+- **Tek oyuncu:** `LocalTransport` aksiyonu senkron geri yansıtır.
+- **Çevrimiçi (Faz 4'te geldi):** `OnlineTransport` aynı arayüzle relay'e gönderir
+  (`server/relay.mjs`); sunucu oyun kuralı bilmez, aksiyonları geliş sırasıyla
+  HERKESE (gönderen dahil) yayınlar → herkes aynı deterministik state'e ulaşır.
+  Geç katılan, host'un başlangıç snapshot'ı + aksiyon log'unu replay eder.
+  Oyun kodu tek satır değişmedi — mimari iddia doğrulandı.
 - **Bonus:** Save = state snapshot; replay/undo = aksiyon log'u. Bedavaya gelir.
 
 ## 4. Data-Driven Case Engine
@@ -97,9 +100,11 @@ ve formül ileride değişse bile eski kayıtların rütbesi tarihsel olarak kor
 
 ## 10. Bilinçli ertelemeler
 
-- Gerçek ağ katmanı (arayüz hazır: `Transport`)
+- Dünya sahnesinde diğer oyuncuların konumu (presence kanalı — aksiyon
+  log'unu şişirmemek için state dışında tutulacak)
+- Kopan çevrimiçi bağlantıda yeniden bağlanma; relay deploy'u
 - Sıra tabanlı local multiplayer UI (aksiyonlarda `by: playerId` alanı hazır)
-- Ses/müzik, gerçek görsel assetler
+- Ses/müzik, nihai el yapımı görsel assetler
 
 ## 11. Test stratejisi
 

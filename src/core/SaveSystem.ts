@@ -12,6 +12,8 @@ import type { CaseRuntimeState } from '../engine/state';
 export interface GlobalSaveData {
   locale: string;
   lastCaseId: string | null;
+  /** Multiplayer'da kullanılan görünen ad. */
+  playerName?: string;
 }
 
 const DEFAULT_GLOBALS: GlobalSaveData = {
