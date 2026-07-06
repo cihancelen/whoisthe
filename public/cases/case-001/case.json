@@ -483,6 +483,38 @@
     }
   ],
   "timeline": { "start": "19:00", "end": "22:30", "slotMinutes": 30 },
+  "world": {
+    "locationId": "salon",
+    "tiles": [
+      "####wwww####wwww####",
+      "#..................#",
+      "#..rrrrrr....tt....#",
+      "#..rrrrrr....tt....#",
+      "#..rrrrrr..........#",
+      "#..................#",
+      "#....tt............#",
+      "#....tt........p...#",
+      "#..................#",
+      "#.p................#",
+      "#..................#",
+      "####################"
+    ],
+    "spawn": { "x": 10, "y": 10 },
+    "hotspots": [
+      { "id": "hs-meral", "kind": "character", "refId": "meral", "x": 4, "y": 3 },
+      { "id": "hs-ferda", "kind": "character", "refId": "ferda", "x": 16, "y": 3 },
+      { "id": "hs-emre", "kind": "character", "refId": "emre", "x": 7, "y": 7 },
+      { "id": "hs-guest-list", "kind": "evidence", "refId": "ev-guest-list", "x": 12, "y": 8 },
+      {
+        "id": "hs-emails",
+        "kind": "evidence",
+        "refId": "ev-emails",
+        "x": 17,
+        "y": 9,
+        "requires": { "type": "dialogue-node", "characterId": "meral", "nodeId": "lawyer-reveal" }
+      }
+    ]
+  },
   "solution": {
     "culpritId": "ferda",
     "keyEvidenceIds": ["ev-ledger", "ev-lawyer-note", "ev-cctv", "ev-gloves"],

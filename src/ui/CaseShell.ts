@@ -19,6 +19,7 @@ interface TabDef {
 
 const TABS: TabDef[] = [
   { screen: 'dashboard', labelKey: 'nav.desk', icon: 'folder' },
+  { screen: 'world', labelKey: 'nav.world', icon: 'map' },
   { screen: 'board', labelKey: 'nav.board', icon: 'board' },
   { screen: 'evidence', labelKey: 'nav.evidence', icon: 'box' },
   { screen: 'timeline', labelKey: 'nav.timeline', icon: 'clock' },
@@ -39,7 +40,8 @@ export abstract class CaseScreen extends Screen {
     this.session = ctx.requireSession();
     const { i18n } = ctx;
 
-    const tabs = TABS.map((tab) =>
+    // 'world' sekmesi yalnızca vakada gezilebilir sahne tanımlıysa görünür.
+    const tabs = TABS.filter((tab) => tab.screen !== 'world' || Boolean(this.session.caseData.world)).map((tab) =>
       el(
         'button',
         {

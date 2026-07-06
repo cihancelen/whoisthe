@@ -1,0 +1,459 @@
+/**
+ * WorldScreen — kuş bakışı mekân görünümü (spike/topdown-view).
+ * Teknik not: Sahne tamamen case.json'daki `world` bölümünden çizilir; motor
+ * durumuna yalnızca mevcut aksiyonlarla dokunulur (evidence/examine, diyalog
+ * ekranına geçiş). Oyuncu konumu görünüme özel geçici durumdur — kayda
+ * yazılmaz; multiplayer'da state yerine presence kanalına taşınır. Tile'lar
+ * prosedürel çizilir; gerçek texture geldiğinde yalnızca çizim fonksiyonları
+ * değişir, veri formatı ve etkileşim aynı kalır.
+ */
+
+import { CaseScreen } from '../CaseShell';
+import { el } from '../../core/dom';
+import type { AppContext } from '../AppContext';
+import type { ScreenParams } from '../../core/ScreenManager';
+import type { WorldData, WorldHotspot } from '../../engine/types';
+import { evaluateCondition } from '../../engine/conditions';
+
+const TILE = 48;
+const SPEED = 5; // tile/sn
+const RADIUS = 0.32; // oyuncu yarıçapı (tile)
+const REACH = 1.25; // etkileşim menzili (tile)
+const SOLID = '#tpw';
+
+interface HotspotView {
+  spot: WorldHotspot;
+  label: string;
+  hue: number | null;
+  initials: string;
+  examined: boolean;
+}
+
+export class WorldScreen extends CaseScreen {
+  private world: WorldData | null = null;
+  private canvas!: HTMLCanvasElement;
+  private g!: CanvasRenderingContext2D;
+  private stage!: HTMLElement;
+  private promptEl!: HTMLElement;
+  private cols = 0;
+  private rows = 0;
+  private px = 0;
+  private py = 0;
+  private keys = new Set<string>();
+  private raf = 0;
+  private last = 0;
+  private hotspots: HotspotView[] = [];
+  private near: HotspotView | null = null;
+  private disposers: Array<() => void> = [];
+  private accent = '#a83232';
+  private gold = '#b98a44';
+
+  constructor(ctx: AppContext) {
+    super(ctx, 'world');
+  }
+
+  override onEnter(_params: ScreenParams): void {
+    const { i18n } = this.ctx;
+    const world = this.session.caseData.world ?? null;
+    this.world = world;
+    if (!world) {
+      this.content.append(el('p', { class: 'world-empty', text: i18n.t('world.none') }));
+      return;
+    }
+
+    this.cols = world.tiles[0]?.length ?? 0;
+    this.rows = world.tiles.length;
+    this.px = world.spawn.x + 0.5;
+    this.py = world.spawn.y + 0.5;
+
+    const tokens = getComputedStyle(document.documentElement);
+    this.accent = tokens.getPropertyValue('--accent').trim() || this.accent;
+    this.gold = tokens.getPropertyValue('--gold').trim() || this.gold;
+
+    this.canvas = el('canvas', { class: 'world-canvas' });
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = this.cols * TILE * dpr;
+    this.canvas.height = this.rows * TILE * dpr;
+    this.canvas.style.aspectRatio = `${this.cols * TILE} / ${this.rows * TILE}`;
+    const g = this.canvas.getContext('2d');
+    if (!g) return;
+    this.g = g;
+    g.scale(dpr, dpr);
+
+    this.promptEl = el('div', { class: 'world-prompt', style: { display: 'none' } });
+    this.stage = el('div', { class: 'world-stage' }, this.canvas, this.promptEl);
+    const locationName = this.session.caseData.locations.find((l) => l.id === world.locationId)?.name;
+    this.content.append(
+      el(
+        'div',
+        { class: 'world-wrap' },
+        this.stage,
+        el(
+          'div',
+          { class: 'world-footer' },
+          locationName ? el('span', { class: 'world-location', text: i18n.lt(locationName) }) : null,
+          el('span', { class: 'world-hint', text: i18n.t('world.hint') }),
+        ),
+      ),
+    );
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if (key.startsWith('arrow') || key === ' ') e.preventDefault();
+      if (key === 'e' || key === 'enter') {
+        this.interact();
+        return;
+      }
+      this.keys.add(key);
+    };
+    const onKeyUp = (e: KeyboardEvent) => this.keys.delete(e.key.toLowerCase());
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    this.disposers.push(() => window.removeEventListener('keydown', onKeyDown));
+    this.disposers.push(() => window.removeEventListener('keyup', onKeyUp));
+    // Hotspot görünürlüğü koşullara bağlı — her state değişiminde tazele.
+    this.disposers.push(this.session.store.on('changed', () => this.refreshHotspots()));
+
+    this.refreshHotspots();
+    this.last = performance.now();
+    this.raf = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  override onExit(): void {
+    cancelAnimationFrame(this.raf);
+    this.disposers.forEach((d) => d());
+    this.disposers = [];
+  }
+
+  // --- durum -----------------------------------------------------------------
+
+  private refreshHotspots(): void {
+    const state = this.session.store.getState();
+    const { caseData } = this.session;
+    const { i18n } = this.ctx;
+    this.hotspots = (this.world?.hotspots ?? [])
+      .filter((h) => !h.requires || evaluateCondition(h.requires, state))
+      .filter((h) => h.kind !== 'evidence' || state.unlockedEvidence.includes(h.refId))
+      .map((h) => {
+        if (h.kind === 'character') {
+          const c = caseData.characters.find((ch) => ch.id === h.refId);
+          return {
+            spot: h,
+            label: c?.name ?? h.refId,
+            hue: c?.portrait.hue ?? 0,
+            initials: c?.portrait.initials ?? '?',
+            examined: false,
+          };
+        }
+        const ev = caseData.evidence.find((e) => e.id === h.refId);
+        return {
+          spot: h,
+          label: ev ? i18n.lt(ev.title) : h.refId,
+          hue: null,
+          initials: '',
+          examined: state.examinedEvidence.includes(h.refId),
+        };
+      });
+    this.near = null;
+  }
+
+  private tileAt(tx: number, ty: number): string {
+    return this.world?.tiles[ty]?.[tx] ?? '#';
+  }
+
+  private blocked(x: number, y: number): boolean {
+    for (const sx of [-RADIUS, RADIUS]) {
+      for (const sy of [-RADIUS, RADIUS]) {
+        if (SOLID.includes(this.tileAt(Math.floor(x + sx), Math.floor(y + sy)))) return true;
+      }
+    }
+    return false;
+  }
+
+  private interact(): void {
+    const near = this.near;
+    if (!near) return;
+    if (near.spot.kind === 'character') {
+      this.ctx.screens.navigate('dialogue', { characterId: near.spot.refId });
+      return;
+    }
+    if (!near.examined) {
+      this.session.dispatch({ type: 'evidence/examine', evidenceId: near.spot.refId });
+    }
+  }
+
+  // --- döngü -------------------------------------------------------------------
+
+  private loop(t: number): void {
+    const dt = Math.min((t - this.last) / 1000, 0.05);
+    this.last = t;
+    this.update(dt);
+    this.draw(t / 1000);
+    this.raf = requestAnimationFrame((next) => this.loop(next));
+  }
+
+  private update(dt: number): void {
+    const k = this.keys;
+    let dx = (k.has('d') || k.has('arrowright') ? 1 : 0) - (k.has('a') || k.has('arrowleft') ? 1 : 0);
+    let dy = (k.has('s') || k.has('arrowdown') ? 1 : 0) - (k.has('w') || k.has('arrowup') ? 1 : 0);
+    if (dx !== 0 && dy !== 0) {
+      dx *= Math.SQRT1_2;
+      dy *= Math.SQRT1_2;
+    }
+    const nx = this.px + dx * SPEED * dt;
+    const ny = this.py + dy * SPEED * dt;
+    if (!this.blocked(nx, this.py)) this.px = nx;
+    if (!this.blocked(this.px, ny)) this.py = ny;
+
+    let best: HotspotView | null = null;
+    let bestDist = REACH;
+    for (const h of this.hotspots) {
+      const dist = Math.hypot(h.spot.x + 0.5 - this.px, h.spot.y + 0.5 - this.py);
+      if (dist < bestDist) {
+        best = h;
+        bestDist = dist;
+      }
+    }
+    if (best !== this.near) {
+      this.near = best;
+      this.updatePrompt();
+    } else if (best) {
+      this.positionPrompt(best);
+    }
+  }
+
+  private updatePrompt(): void {
+    const { i18n } = this.ctx;
+    const near = this.near;
+    if (!near) {
+      this.promptEl.style.display = 'none';
+      return;
+    }
+    const verb =
+      near.spot.kind === 'character'
+        ? i18n.t('world.talk')
+        : near.examined
+          ? i18n.t('world.examined')
+          : i18n.t('world.examine');
+    this.promptEl.textContent = near.examined ? `${verb} ✓ — ${near.label}` : `[E] ${verb} — ${near.label}`;
+    this.promptEl.style.display = 'block';
+    this.positionPrompt(near);
+  }
+
+  private positionPrompt(h: HotspotView): void {
+    const rect = this.canvas.getBoundingClientRect();
+    const stageRect = this.stage.getBoundingClientRect();
+    const sx = ((h.spot.x + 0.5) * TILE * rect.width) / (this.cols * TILE);
+    const sy = ((h.spot.y - 0.15) * TILE * rect.height) / (this.rows * TILE);
+    this.promptEl.style.left = `${rect.left - stageRect.left + sx}px`;
+    this.promptEl.style.top = `${rect.top - stageRect.top + sy}px`;
+  }
+
+  // --- çizim -------------------------------------------------------------------
+
+  private draw(time: number): void {
+    const g = this.g;
+    for (let y = 0; y < this.rows; y++) {
+      for (let x = 0; x < this.cols; x++) {
+        this.drawTile(g, this.tileAt(x, y), x, y);
+      }
+    }
+    for (const h of this.hotspots) this.drawHotspot(g, h, time);
+    this.drawPlayer(g);
+    this.drawVignette(g);
+  }
+
+  private drawTile(g: CanvasRenderingContext2D, ch: string, tx: number, ty: number): void {
+    const x = tx * TILE;
+    const y = ty * TILE;
+
+    // Zemin: iki tonlu ahşap döşeme (katı objelerin altı da zemindir).
+    if (ch !== '#' && ch !== 'w') {
+      g.fillStyle = (tx + ty) % 2 === 0 ? '#33291f' : '#382d22';
+      g.fillRect(x, y, TILE, TILE);
+      g.fillStyle = 'rgba(0,0,0,0.16)';
+      g.fillRect(x, y + TILE - 2, TILE, 2);
+      g.fillRect(x + (ty % 2 === 0 ? 12 : 30), y, 2, TILE);
+    }
+
+    switch (ch) {
+      case '#':
+        g.fillStyle = '#191512';
+        g.fillRect(x, y, TILE, TILE);
+        if (this.tileAt(tx, ty + 1) !== '#' && this.tileAt(tx, ty + 1) !== 'w') {
+          g.fillStyle = '#2a231c';
+          g.fillRect(x, y + TILE - 6, TILE, 6);
+        }
+        break;
+      case 'w': {
+        g.fillStyle = '#191512';
+        g.fillRect(x, y, TILE, TILE);
+        const glass = g.createLinearGradient(x, y, x, y + TILE);
+        glass.addColorStop(0, '#46586b');
+        glass.addColorStop(1, '#2b3644');
+        g.fillStyle = glass;
+        g.fillRect(x + 6, y + 8, TILE - 12, TILE - 16);
+        g.strokeStyle = '#0f0c0a';
+        g.lineWidth = 2;
+        g.strokeRect(x + 6, y + 8, TILE - 12, TILE - 16);
+        g.beginPath();
+        g.moveTo(x + TILE / 2, y + 8);
+        g.lineTo(x + TILE / 2, y + TILE - 8);
+        g.stroke();
+        break;
+      }
+      case 'r':
+        g.fillStyle = '#542222';
+        g.fillRect(x, y, TILE, TILE);
+        g.fillStyle = 'rgba(0,0,0,0.1)';
+        if ((tx + ty) % 2 === 0) g.fillRect(x, y, TILE, TILE);
+        this.drawRugBorder(g, tx, ty);
+        break;
+      case 't':
+        g.fillStyle = '#4a3624';
+        g.beginPath();
+        g.roundRect(x + 3, y + 3, TILE - 6, TILE - 6, 6);
+        g.fill();
+        g.strokeStyle = '#2c2015';
+        g.lineWidth = 2;
+        g.stroke();
+        g.fillStyle = 'rgba(255,255,255,0.05)';
+        g.fillRect(x + 6, y + 6, TILE - 12, 4);
+        break;
+      case 'p':
+        g.fillStyle = '#5a3a24';
+        g.beginPath();
+        g.moveTo(x + 14, y + 28);
+        g.lineTo(x + TILE - 14, y + 28);
+        g.lineTo(x + TILE - 17, y + TILE - 8);
+        g.lineTo(x + 17, y + TILE - 8);
+        g.closePath();
+        g.fill();
+        for (const [ox, oy, r] of [
+          [24, 18, 9],
+          [16, 22, 7],
+          [32, 22, 7],
+        ] as const) {
+          g.fillStyle = '#2f4a2b';
+          g.beginPath();
+          g.arc(x + ox, y + oy, r, 0, Math.PI * 2);
+          g.fill();
+        }
+        break;
+    }
+  }
+
+  /** Halının yalnızca dış kenarına pirinç şerit çizer (komşuya bakarak). */
+  private drawRugBorder(g: CanvasRenderingContext2D, tx: number, ty: number): void {
+    const x = tx * TILE;
+    const y = ty * TILE;
+    g.fillStyle = 'rgba(185,138,68,0.55)';
+    if (this.tileAt(tx, ty - 1) !== 'r') g.fillRect(x, y, TILE, 3);
+    if (this.tileAt(tx, ty + 1) !== 'r') g.fillRect(x, y + TILE - 3, TILE, 3);
+    if (this.tileAt(tx - 1, ty) !== 'r') g.fillRect(x, y, 3, TILE);
+    if (this.tileAt(tx + 1, ty) !== 'r') g.fillRect(x + TILE - 3, y, 3, TILE);
+  }
+
+  private drawHotspot(g: CanvasRenderingContext2D, h: HotspotView, time: number): void {
+    const cx = (h.spot.x + 0.5) * TILE;
+    const cy = (h.spot.y + 0.5) * TILE;
+    const active = h === this.near;
+    const pulse = h.examined ? 0 : Math.sin(time * 3 + h.spot.x) * 2;
+
+    if (h.spot.kind === 'character') {
+      const color = `hsl(${h.hue ?? 0} 45% 55%)`;
+      g.fillStyle = 'rgba(0,0,0,0.35)';
+      g.beginPath();
+      g.ellipse(cx, cy + 12, 12, 5, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = `hsl(${h.hue ?? 0} 30% 24%)`;
+      g.beginPath();
+      g.arc(cx, cy, 13, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = active ? this.gold : color;
+      g.lineWidth = active ? 3 : 2;
+      g.beginPath();
+      g.arc(cx, cy, 16 + pulse, 0, Math.PI * 2);
+      g.stroke();
+      g.fillStyle = '#e8ddcd';
+      g.font = '600 11px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(h.initials, cx, cy + 0.5);
+      return;
+    }
+
+    g.globalAlpha = h.examined ? 0.45 : 1;
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    g.beginPath();
+    g.ellipse(cx, cy + 9, 10, 4, 0, 0, Math.PI * 2);
+    g.fill();
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(Math.PI / 4);
+    g.fillStyle = '#211a12';
+    g.fillRect(-8, -8, 16, 16);
+    g.strokeStyle = active ? '#e8ddcd' : this.gold;
+    g.lineWidth = 2;
+    g.strokeRect(-8, -8, 16, 16);
+    g.restore();
+    if (h.examined) {
+      g.strokeStyle = '#7fa76b';
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.moveTo(cx - 5, cy);
+      g.lineTo(cx - 1, cy + 4);
+      g.lineTo(cx + 6, cy - 4);
+      g.stroke();
+    } else {
+      g.strokeStyle = this.gold;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.arc(cx, cy, 15 + pulse, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+
+  private drawPlayer(g: CanvasRenderingContext2D): void {
+    const cx = this.px * TILE;
+    const cy = this.py * TILE;
+    g.fillStyle = 'rgba(0,0,0,0.4)';
+    g.beginPath();
+    g.ellipse(cx, cy + 11, 12, 5, 0, 0, Math.PI * 2);
+    g.fill();
+    // Palto — omuz silüeti
+    g.fillStyle = '#232e3a';
+    g.beginPath();
+    g.arc(cx, cy, 12, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#141c24';
+    g.lineWidth = 2;
+    g.stroke();
+    // Fötr şapka: kenar + tepe
+    g.fillStyle = '#1c1712';
+    g.beginPath();
+    g.ellipse(cx, cy - 2, 9, 8, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#2b2219';
+    g.beginPath();
+    g.arc(cx, cy - 2, 5.5, 0, Math.PI * 2);
+    g.fill();
+    // Şapka bandı — dedektif kırmızısı
+    g.strokeStyle = this.accent;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(cx, cy - 2, 6.5, 0, Math.PI * 2);
+    g.stroke();
+  }
+
+  private drawVignette(g: CanvasRenderingContext2D): void {
+    const w = this.cols * TILE;
+    const h = this.rows * TILE;
+    const grad = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.72);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.42)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+  }
+}

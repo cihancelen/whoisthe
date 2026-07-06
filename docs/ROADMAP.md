@@ -43,11 +43,16 @@ git), sekmeli ekranlar oyun-içi nesnelere bağlanan katmanlara dönüşür
 (pano duvarda, defter elde). Gerçek 2D texture/tilemap pipeline'ı bu fazda
 gelir; "sıfır binary" asset kararı burada resmen sonlanır.
 
-Ön çalışma tamam: `spike/topdown-view` branch'inde tek mekân canvas görünümü
-doğrulandı — motor görünümden bağımsız çıktı (engine'e dokunulmadı), hotspot
-kapıları mevcut `Condition` diliyle çözüldü, `move` aksiyonu tek oyuncuda
-gerekmedi (multiplayer için presence kanalı notu düşüldü). Duman testi:
-`scripts/world-smoke.mjs`.
+**Spike sonuçları (`spike/topdown-view`, main'e merge edildi):** tek mekân
+(Büyük Salon) canvas ile doğrulandı — prosedürel tile'lar, WASD yürüme,
+hotspot'a yaklaşınca `[E]` prompt'u. Motor görünümden bağımsız çıktı
+(`engine/`'e dokunulmadı); hotspot görünürlüğü mevcut `Condition` diliyle
+kapılandı (yeni koşul tipi gerekmedi); `move` aksiyonu tek oyuncuda
+gerekmedi — multiplayer'da oyuncu konumu için state yerine hafif presence
+kanalı notu düşüldü. Duman testi: `scripts/world-smoke.mjs`.
+
+**Kalanlar:** gerçek texture/tilemap pipeline'ı, tüm mekânlar + mekânlar
+arası geçiş, click-to-move ve mobil dokunmatik kontrol.
 
 ## 🎭 Sürekli iş — sorgu gerçekçiliği
 İlk adım tamamlandı (main): NPC cevaptan önce "düşünüyor" (nokta animasyonu),
