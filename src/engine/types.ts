@@ -107,6 +107,33 @@ export interface LocationData {
   mapPosition: { x: number; y: number };
 }
 
+// ---------------------------------------------------------------------------
+// World — kuş bakışı mekân sahnesi (spike/topdown-view).
+// Tile seti: '#' duvar · '.' zemin · 'r' halı · 't' masa (katı) ·
+// 'p' bitki (katı) · 'w' pencere (katı). Sahne tamamen veridir; motor
+// oyuncu konumunu bilmez — mekânsal kapılar hotspot `requires` koşuludur.
+// ---------------------------------------------------------------------------
+
+export interface WorldHotspot {
+  id: string;
+  kind: 'character' | 'evidence';
+  /** kind'a göre characterId veya evidenceId. */
+  refId: string;
+  /** Tile koordinatı (sol üst köşe 0,0). */
+  x: number;
+  y: number;
+  /** Görünürlük kapısı — sağlanana dek hotspot sahnede belirmez. */
+  requires?: Condition;
+}
+
+export interface WorldData {
+  locationId: string;
+  /** Satır dizisi; her karakter bir tile. Tüm satırlar eşit uzunlukta olmalı. */
+  tiles: string[];
+  spawn: { x: number; y: number };
+  hotspots: WorldHotspot[];
+}
+
 export interface CaseEventData {
   id: string;
   /** "21:30" biçiminde saat — timeline slotlarına eşlenir. */
@@ -156,6 +183,8 @@ export interface CaseData {
   objectives: ObjectiveData[];
   timeline: TimelineConfig;
   solution: SolutionData;
+  /** Opsiyonel gezilebilir sahne — yoksa Mekân sekmesi görünmez. */
+  world?: WorldData;
 }
 
 // ---------------------------------------------------------------------------

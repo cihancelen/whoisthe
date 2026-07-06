@@ -35,15 +35,30 @@ Ses/müzik, gerçek görsel assetler (şu an prosedürel), yeni vakalar.
 Steam (Electron/Tauri), mobil (Capacitor). Veri katmanı motor-bağımsız olduğu için
 yalnızca kabuk çalışması.
 
-## 🔬 Planlanan spike
+## 🔬 Spike — kuş bakışı dünya görünümü (`spike/topdown-view`) ✅ yapıldı
 
-### Kuş bakışı dünya görünümü (`spike/topdown-view`)
-Faz 3 biter bitmez, ayrı branch'te 1-2 günlük süre sınırlı deneme: tek bir mekân
-kuş bakışı (2D texture/tilemap) çizilir, oyuncu yürüyüp hotspot'a değince mevcut
-diyalog/delil ekranı açılır. Cevaplanacak sorular: motor gerçekten görünümden
-bağımsız mı, `Condition` sistemi mekânsal etkileşimi ifade edebiliyor mu, `move`
-gibi yeni aksiyon tipleri gerekiyor mu? Olumluysa ROADMAP'e "Faz 8 — Dünya
-görünümü" olarak girer; "sıfır binary" asset kararı da o noktada yeniden tartılır.
+Tek mekân (Büyük Salon) canvas ile kuş bakışı çizildi: prosedürel tile'lar,
+WASD/ok tuşu yürüme, hotspot'a yaklaşınca `[E]` prompt'u — karakterde sorgu
+ekranı açılıyor, delilde `evidence/examine` gidiyor. Vaka verisi `case.json`
+içindeki opsiyonel `world` bölümü; sekme yalnızca bu bölüm varsa görünür.
+Duman testi: `scripts/world-smoke.mjs`.
+
+**Sorulara cevaplar:**
+- *Motor görünümden bağımsız mı?* **Evet.** `engine/` içinde tek satır
+  değişmedi (yalnızca `types.ts`'e opsiyonel veri tipi eklendi); sahne
+  mevcut aksiyonlar ve `changed` event'iyle konuştu.
+- *`Condition` mekânsal etkileşimi ifade edebiliyor mu?* **Evet** — hotspot
+  görünürlüğü `requires: Condition` ile kapılanıyor (ör. e-postalar hotspot'u
+  Meral'in avukat düğümünden sonra beliriyor). Yeni koşul tipi gerekmedi.
+- *`move` aksiyonu gerekiyor mu?* **Tek oyuncuda hayır** — oyuncu konumu
+  görünüme özel geçici durum, kayda yazılmıyor. Multiplayer'da diğer
+  oyuncuları görmek için state yerine hafif bir presence kanalı daha doğru
+  (aksiyon log'unu şişirmemek için).
+
+**Faz 8'e taşınırsa yapılacaklar:** gerçek texture/tilemap pipeline'ı ("sıfır
+binary" kararı yeniden tartılır), diyalog bitişinin dünyaya geri dönmesi
+(şu an "Kişiler"e döner), tüm mekânlar + mekânlar arası geçiş, click-to-move
+ve mobil dokunmatik kontrol.
 
 ---
 

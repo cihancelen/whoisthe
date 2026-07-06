@@ -32,6 +32,13 @@ const tr: Dict = {
   'nav.people': 'Kişiler',
   'nav.notebook': 'Defter',
   'nav.menu': 'Menü',
+  'nav.world': 'Mekân',
+
+  'world.talk': 'Konuş',
+  'world.examine': 'İncele',
+  'world.examined': 'İncelendi',
+  'world.hint': 'WASD / ok tuşları ile yürü · E ile etkileşim',
+  'world.none': 'Bu vakada gezilebilir mekân yok.',
 
   'desk.objectives': 'Hedefler',
   'desk.victim': 'Kurban',
@@ -200,6 +207,13 @@ const en: Dict = {
   'nav.people': 'People',
   'nav.notebook': 'Notebook',
   'nav.menu': 'Menu',
+  'nav.world': 'Scene',
+
+  'world.talk': 'Talk',
+  'world.examine': 'Examine',
+  'world.examined': 'Examined',
+  'world.hint': 'Move with WASD / arrow keys · Interact with E',
+  'world.none': 'This case has no explorable scene.',
 
   'desk.objectives': 'Objectives',
   'desk.victim': 'Victim',

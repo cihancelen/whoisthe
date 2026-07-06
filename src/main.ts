@@ -12,6 +12,7 @@ import './styles/base.css';
 import './styles/components.css';
 import './styles/screens.css';
 import './styles/board.css';
+import './styles/world.css';
 
 import { I18n } from './core/I18n';
 import { SaveSystem } from './core/SaveSystem';
@@ -36,6 +37,7 @@ import { PeopleScreen } from './ui/screens/PeopleScreen';
 import { DialogueScreen } from './ui/screens/DialogueScreen';
 import { NotebookScreen } from './ui/screens/NotebookScreen';
 import { AccusationScreen } from './ui/screens/AccusationScreen';
+import { WorldScreen } from './ui/screens/WorldScreen';
 
 function boot(): void {
   const root = document.getElementById('app');
@@ -112,6 +114,7 @@ function boot(): void {
   screens.register('dialogue', () => new DialogueScreen(ctx));
   screens.register('notebook', () => new NotebookScreen(ctx));
   screens.register('accuse', () => new AccusationScreen(ctx));
+  screens.register('world', () => new WorldScreen(ctx));
 
   screens.navigate('main-menu');
 }

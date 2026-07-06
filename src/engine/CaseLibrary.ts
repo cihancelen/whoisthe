@@ -101,4 +101,20 @@ function validateCase(data: CaseData, dialogues: Map<string, DialogueData>): voi
     }
   }
   if (!characterIds.has(data.solution.culpritId)) warn(`Çözümdeki fail tanımsız: ${data.solution.culpritId}`);
+
+  if (data.world) {
+    const w = data.world;
+    const cols = w.tiles[0]?.length ?? 0;
+    if (!locationIds.has(w.locationId)) warn(`World olmayan mekânı gösteriyor: ${w.locationId}`);
+    for (const [i, row] of w.tiles.entries()) {
+      if (row.length !== cols) warn(`World tile satırı ${i} eşit uzunlukta değil`);
+    }
+    for (const spot of w.hotspots) {
+      const pool = spot.kind === 'character' ? characterIds : evidenceIds;
+      if (!pool.has(spot.refId)) warn(`World hotspot ${spot.id} olmayan referansa bağlı: ${spot.refId}`);
+      if (spot.x < 0 || spot.y < 0 || spot.x >= cols || spot.y >= w.tiles.length) {
+        warn(`World hotspot ${spot.id} harita dışında: ${spot.x},${spot.y}`);
+      }
+    }
+  }
 }
