@@ -1,3 +1,5 @@
+import type { Rank } from './grading';
+
 /**
  * Çalışma zamanı durumu ve action tanımları.
  * Teknik not (multiplayer hazırlığı): Oyun durumunu değiştiren HER şey
@@ -55,6 +57,8 @@ export interface AccusationAttempt {
 export interface AccusationState {
   attempts: AccusationAttempt[];
   solved: boolean;
+  /** Suçlama kabul edildiği anda motorca hesaplanır (bkz. grading.ts). */
+  rank?: Rank;
 }
 
 export interface CaseRuntimeState {

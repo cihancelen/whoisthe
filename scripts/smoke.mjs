@@ -170,6 +170,10 @@ await clickText('.accuse-confirm .btn--primary', 'Onayla');
 await sleep(400);
 const solvedShown = await page.evaluate(() => document.body.textContent.includes('Vaka Kapandı'));
 const explanationShown = await page.evaluate(() => document.body.textContent.includes('Olayın Aslı'));
+const rankShown = await page.evaluate(() => {
+  const medal = document.querySelector('.rank__medal');
+  return medal ? medal.textContent.trim() : null;
+});
 await shot('accuse-success');
 // masada çözüldü bandı
 await clickText('.case-nav__tab', 'Masa');
@@ -177,6 +181,6 @@ await sleep(400);
 const solvedBanner = await page.evaluate(() => Boolean(document.querySelector('.desk-solved')));
 await shot('dashboard-solved');
 
-console.log(JSON.stringify({ pillUnlocked, cctvToast, pinCount, stringCount, continueEnabled, pinsAfterResume, failShown, solvedShown, explanationShown, solvedBanner, errors }, null, 2));
+console.log(JSON.stringify({ pillUnlocked, cctvToast, pinCount, stringCount, continueEnabled, pinsAfterResume, failShown, solvedShown, explanationShown, rankShown, solvedBanner, errors }, null, 2));
 await browser.close();
 process.exit(errors.length ? 1 : 0);

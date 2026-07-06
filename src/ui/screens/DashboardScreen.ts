@@ -155,6 +155,12 @@ export class DashboardScreen extends CaseScreen {
           { class: 'desk-solved' },
           svgIcon(ICONS.check, 18),
           el('span', { text: i18n.t('accuse.successTitle') }),
+          state.accusation.rank
+            ? el('span', {
+                class: `rank__medal rank__medal--sm rank__medal--${state.accusation.rank.toLowerCase()}`,
+                text: state.accusation.rank,
+              })
+            : null,
           el('button', {
             class: 'btn btn--ghost',
             text: i18n.t('accuse.explanation'),

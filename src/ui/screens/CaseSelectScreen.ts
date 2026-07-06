@@ -49,6 +49,10 @@ export class CaseSelectScreen extends Screen {
     const dots = Array.from({ length: 5 }, (_, i) =>
       el('span', { class: `difficulty__dot${i < summary.difficulty ? ' difficulty__dot--on' : ''}` }),
     );
+    // Rütbe suçlama anında state'e yazıldığı için vaka içeriğini yüklemeden okunur.
+    const saved = hasSave ? this.ctx.save.loadCaseState(summary.id) : null;
+    const solved = saved?.accusation?.solved ?? false;
+    const rank = saved?.accusation?.rank;
     return el(
       'article',
       { class: 'case-card' },
@@ -56,7 +60,18 @@ export class CaseSelectScreen extends Screen {
         'div',
         { class: 'case-card__top' },
         el('span', { class: 'case-card__id', text: summary.id.toUpperCase() }),
-        hasSave ? el('span', { class: 'tag tag--gold', text: i18n.t('cases.inProgress') }) : null,
+        solved
+          ? el(
+              'span',
+              { class: 'case-card__solved' },
+              el('span', { class: 'tag tag--gold', text: i18n.t('accuse.solvedBadge') }),
+              rank
+                ? el('span', { class: `rank__medal rank__medal--sm rank__medal--${rank.toLowerCase()}`, text: rank })
+                : null,
+            )
+          : hasSave
+            ? el('span', { class: 'tag tag--gold', text: i18n.t('cases.inProgress') })
+            : null,
       ),
       el('h2', { class: 'case-card__title', text: i18n.lt(summary.title) }),
       el('p', { class: 'case-card__synopsis', text: i18n.lt(summary.synopsis) }),

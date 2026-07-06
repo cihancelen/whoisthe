@@ -1227,10 +1227,6 @@ button.evidence-card:hover {
   color: var(--text-2);
   max-width: 480px;
 }
-.accuse-result__score {
-  color: var(--gold);
-  font-size: 13.5px;
-}
 .accuse-explanation {
   background: var(--bg-1);
   border: 1px solid var(--border-1);
@@ -1256,6 +1252,96 @@ button.evidence-card:hover {
 .accuse-attempt__name {
   font-size: 13.5px;
 }
+/* Rütbe madalyonu */
+.rank {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  background: var(--bg-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-3);
+  padding: var(--space-5) var(--space-6);
+  max-width: 640px;
+  text-align: left;
+}
+.rank__medal {
+  display: inline-grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 500;
+  flex-shrink: 0;
+  border: 2px solid;
+  box-shadow:
+    inset 0 0 0 4px var(--bg-0),
+    var(--shadow-2);
+}
+.rank__medal--sm {
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
+  border-width: 1.5px;
+  box-shadow: none;
+}
+.rank__medal--s {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: radial-gradient(circle at 35% 30%, rgba(201, 163, 92, 0.28), rgba(201, 163, 92, 0.06));
+}
+.rank__medal--a {
+  color: var(--green);
+  border-color: var(--green);
+  background: rgba(88, 160, 111, 0.1);
+}
+.rank__medal--b {
+  color: #6f9fd8;
+  border-color: #6f9fd8;
+  background: rgba(111, 159, 216, 0.1);
+}
+.rank__medal--c {
+  color: var(--text-2);
+  border-color: var(--border-2);
+  background: var(--bg-2);
+}
+.rank__label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: var(--space-1);
+}
+.rank__desc {
+  color: var(--text-1);
+  font-size: 14.5px;
+}
+.rank__stats {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  color: var(--text-3);
+  font-size: 12.5px;
+  flex-wrap: wrap;
+}
+.case-card__solved {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .rank {
+    flex-direction: column;
+    text-align: center;
+  }
+  .rank__stats {
+    justify-content: center;
+  }
+}
+
 .desk-item--accuse {
   border-color: rgba(200, 72, 63, 0.35);
 }

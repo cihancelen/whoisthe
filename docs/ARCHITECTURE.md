@@ -83,6 +83,11 @@ motorda kaldığı için online oturumda tüm oyuncular aynı otoriter akıştan
 Yumuşak kapı: en az bir sorgu tamamlanmadan suçlama açılmaz (erken spam'i engeller,
 içerik ekipleri isterse ileride `Condition` tabanlı kapıya taşınabilir).
 
+**Dereceli son (`grading.ts`):** Rütbe (S/A/B/C) = kabul edilen iddianamedeki kilit
+delil oranı + yanlış suçlama sayısı; eşikler tek tabloda. Rütbe suçlama anında motorda
+hesaplanıp state'e yazılır — vaka listesi gibi ekranlar içerik yüklemeden kayıttan okur
+ve formül ileride değişse bile eski kayıtların rütbesi tarihsel olarak korunur.
+
 ## 10. Bilinçli ertelemeler
 
 - Gerçek ağ katmanı (arayüz hazır: `Transport`)

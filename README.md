@@ -25,6 +25,7 @@ npm run test:smoke # dev server açıkken uçtan uca duman testi (Chrome gerekir
 - **Dialogue** — JSON tabanlı sorgu ağacı; koşullu seçenekler, delil açan cevaplar
 - **Notebook** — serbest notlar, panoya sabitlenebilir
 - **Suçlama** — katil + kilit delil seçimi, savcı hükmü, iddianame gücü skoru, deneme geçmişi
+- **Dereceli son** — S/A/B/C dedektif rütbesi (kilit delil isabeti + yanlış denemeler); masada ve vaka listesinde rozet
 - **Save** — her aksiyon otomatik kaydedilir; masa bıraktığın gibi geri gelir
 - **Localization** — TR/EN arayüz + çok dilli içerik formatı
 

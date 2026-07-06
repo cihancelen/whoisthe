@@ -8,6 +8,7 @@
 
 import type { CaseData, EvidenceData, CaseEventData, ObjectiveData, SecretData } from './types';
 import { evaluateCondition } from './conditions';
+import { computeRank, type Rank } from './grading';
 import type { CaseRuntimeState, GameAction } from './state';
 
 export interface UnlockReport {
@@ -36,6 +37,9 @@ export class CaseStore {
   ) {
     // Eski sürüm kayıtları: sonradan eklenen alanları tamamla (mikro-migrasyon).
     this.state.accusation ??= { attempts: [], solved: false };
+    if (this.state.accusation.solved && !this.state.accusation.rank) {
+      this.state.accusation.rank = this.gradeAccusation();
+    }
     // Kayıttan dönerken içerik güncellenmiş olabilir; kilitleri yeniden değerlendir.
     this.evaluateUnlocks();
   }
@@ -152,10 +156,25 @@ export class CaseStore {
           correct,
           at: Date.now(),
         });
-        if (correct) s.accusation.solved = true;
+        if (correct) {
+          s.accusation.solved = true;
+          s.accusation.rank = this.gradeAccusation();
+        }
         break;
       }
     }
+  }
+
+  /** Kabul edilen iddianameden rütbe hesaplar (kilit delil isabeti + yanlış denemeler). */
+  private gradeAccusation(): Rank {
+    const attempts = this.state.accusation.attempts;
+    const winning = attempts.find((a) => a.correct);
+    const keyIds = this.caseData.solution.keyEvidenceIds;
+    return computeRank({
+      keyHits: winning ? winning.evidenceIds.filter((id) => keyIds.includes(id)).length : 0,
+      keyTotal: keyIds.length,
+      failedAttempts: attempts.filter((a) => !a.correct).length,
+    });
   }
 
   /**

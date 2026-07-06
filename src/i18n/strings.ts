@@ -162,6 +162,13 @@ const tr: Dict = {
   'accuse.attemptSuccess': 'Kabul edildi',
   'accuse.solvedBadge': 'Çözüldü',
   'accuse.locked': 'Suçlama için önce en az bir şüpheliyi sorgula.',
+  'accuse.failedCount': 'Yanlış suçlama: {n}',
+
+  'rank.title': 'Dedektif Rütbesi',
+  'rank.S': 'Kusursuz soruşturma. Savcı dosyayı çerçeveletti.',
+  'rank.A': 'Sağlam iddianame. Mahkeme uzun sürmeyecek.',
+  'rank.B': 'İkna edici — ama dosyada boşluklar var.',
+  'rank.C': 'Katil doğru, dosya zayıf. Şansın da payı var, dedektif.',
 
   'quit.title': 'Görüşürüz, dedektif.',
   'quit.body': 'Dosya masada seni bekliyor olacak. Sekmeyi kapatabilirsin.',
@@ -323,6 +330,13 @@ const en: Dict = {
   'accuse.attemptSuccess': 'Accepted',
   'accuse.solvedBadge': 'Solved',
   'accuse.locked': 'Interrogate at least one suspect before accusing.',
+  'accuse.failedCount': 'Wrong accusations: {n}',
+
+  'rank.title': 'Detective Rank',
+  'rank.S': 'A flawless investigation. The prosecutor framed the file.',
+  'rank.A': 'A solid indictment. The trial will be short.',
+  'rank.B': 'Convincing — but the file has gaps.',
+  'rank.C': 'Right killer, weak file. Luck played its part, detective.',
 
   'quit.title': 'See you, detective.',
   'quit.body': 'The file will be waiting on the desk. You can close this tab.',

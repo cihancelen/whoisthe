@@ -233,6 +233,9 @@ export class AccusationScreen extends CaseScreen {
       ? winning.evidenceIds.filter((id) => solution.keyEvidenceIds.includes(id)).length
       : 0;
 
+    const failedCount = state.accusation.attempts.filter((a) => !a.correct).length;
+    const rank = state.accusation.rank;
+
     return el(
       'div',
       { class: 'accuse-result accuse-result--success' },
@@ -240,10 +243,27 @@ export class AccusationScreen extends CaseScreen {
       el('h2', { class: 'accuse-result__title', text: i18n.t('accuse.successTitle') }),
       culprit ? avatar(culprit.portrait, 'lg') : null,
       el('p', { class: 'accuse-result__body', text: i18n.t('accuse.successBody', { name: culprit?.name ?? '?' }) }),
-      el('p', {
-        class: 'accuse-result__score',
-        text: i18n.t('accuse.evidenceScore', { n: keyHits, total: solution.keyEvidenceIds.length }),
-      }),
+      rank
+        ? el(
+            'div',
+            { class: 'rank' },
+            el('div', { class: `rank__medal rank__medal--${rank.toLowerCase()}`, text: rank }),
+            el(
+              'div',
+              { class: 'rank__text' },
+              el('div', { class: 'rank__label', text: i18n.t('rank.title') }),
+              el('p', { class: 'rank__desc', text: i18n.t(`rank.${rank}`) }),
+              el(
+                'div',
+                { class: 'rank__stats' },
+                el('span', {
+                  text: i18n.t('accuse.evidenceScore', { n: keyHits, total: solution.keyEvidenceIds.length }),
+                }),
+                el('span', { text: i18n.t('accuse.failedCount', { n: failedCount }) }),
+              ),
+            ),
+          )
+        : null,
       el(
         'div',
         { class: 'accuse-explanation' },
