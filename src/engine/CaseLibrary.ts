@@ -104,18 +104,28 @@ function validateCase(data: CaseData, dialogues: Map<string, DialogueData>): voi
 
   if (data.world) {
     const w = data.world;
-    const cols = w.tiles[0]?.length ?? 0;
-    if (!locationIds.has(w.locationId)) warn(`World olmayan mekânı gösteriyor: ${w.locationId}`);
-    for (const [i, row] of w.tiles.entries()) {
-      if (row.length !== cols) warn(`World tile satırı ${i} eşit uzunlukta değil`);
-    }
+    const sceneIds = new Set(w.scenes.map((s) => s.locationId));
+    if (!sceneIds.has(w.start)) warn(`World başlangıç sahnesi tanımsız: ${w.start}`);
     const navScreens = new Set(['dashboard', 'board', 'evidence', 'timeline', 'people', 'notebook', 'accuse']);
-    for (const spot of w.hotspots) {
-      const pool =
-        spot.kind === 'character' ? characterIds : spot.kind === 'evidence' ? evidenceIds : navScreens;
-      if (!pool.has(spot.refId)) warn(`World hotspot ${spot.id} olmayan referansa bağlı: ${spot.refId}`);
-      if (spot.x < 0 || spot.y < 0 || spot.x >= cols || spot.y >= w.tiles.length) {
-        warn(`World hotspot ${spot.id} harita dışında: ${spot.x},${spot.y}`);
+    for (const scene of w.scenes) {
+      const cols = scene.tiles[0]?.length ?? 0;
+      if (!locationIds.has(scene.locationId)) warn(`World sahnesi olmayan mekânda: ${scene.locationId}`);
+      for (const [i, row] of scene.tiles.entries()) {
+        if (row.length !== cols) warn(`World ${scene.locationId} tile satırı ${i} eşit uzunlukta değil`);
+      }
+      for (const spot of scene.hotspots) {
+        const pool =
+          spot.kind === 'character'
+            ? characterIds
+            : spot.kind === 'evidence'
+              ? evidenceIds
+              : spot.kind === 'door'
+                ? sceneIds
+                : navScreens;
+        if (!pool.has(spot.refId)) warn(`World hotspot ${spot.id} olmayan referansa bağlı: ${spot.refId}`);
+        if (spot.x < 0 || spot.y < 0 || spot.x >= cols || spot.y >= scene.tiles.length) {
+          warn(`World hotspot ${spot.id} harita dışında: ${spot.x},${spot.y}`);
+        }
       }
     }
   }

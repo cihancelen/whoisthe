@@ -484,38 +484,127 @@
   ],
   "timeline": { "start": "19:00", "end": "22:30", "slotMinutes": 30 },
   "world": {
-    "locationId": "salon",
-    "tiles": [
-      "####wwww####wwww####",
-      "#..................#",
-      "#..rrrrrr....tt....#",
-      "#..rrrrrr....tt....#",
-      "#..rrrrrr..........#",
-      "#..................#",
-      "#....tt............#",
-      "#....tt........p...#",
-      "#..................#",
-      "#.p................#",
-      "#..................#",
-      "####################"
-    ],
-    "spawn": { "x": 10, "y": 10 },
-    "hotspots": [
-      { "id": "hs-meral", "kind": "character", "refId": "meral", "x": 4, "y": 3 },
-      { "id": "hs-ferda", "kind": "character", "refId": "ferda", "x": 16, "y": 3 },
-      { "id": "hs-emre", "kind": "character", "refId": "emre", "x": 7, "y": 7 },
-      { "id": "hs-guest-list", "kind": "evidence", "refId": "ev-guest-list", "x": 12, "y": 8 },
+    "start": "salon",
+    "scenes": [
       {
-        "id": "hs-emails",
-        "kind": "evidence",
-        "refId": "ev-emails",
-        "x": 17,
-        "y": 9,
-        "requires": { "type": "dialogue-node", "characterId": "meral", "nodeId": "lawyer-reveal" }
+        "locationId": "salon",
+        "tiles": [
+          "####wwww####wwww####",
+          "#..................#",
+          "#..rrrrrr....tt....#",
+          "#..rrrrrr....tt....#",
+          "#..rrrrrr..........#",
+          "#..................#",
+          "#....tt............#",
+          "#....tt........p...#",
+          "#..................#",
+          "#.p................#",
+          "#..................#",
+          "####################"
+        ],
+        "spawn": { "x": 10, "y": 10 },
+        "hotspots": [
+          { "id": "hs-meral", "kind": "character", "refId": "meral", "x": 4, "y": 3 },
+          { "id": "hs-ferda", "kind": "character", "refId": "ferda", "x": 16, "y": 3 },
+          { "id": "hs-guest-list", "kind": "evidence", "refId": "ev-guest-list", "x": 12, "y": 8 },
+          {
+            "id": "hs-emails",
+            "kind": "evidence",
+            "refId": "ev-emails",
+            "x": 17,
+            "y": 9,
+            "requires": { "type": "dialogue-node", "characterId": "meral", "nodeId": "lawyer-reveal" }
+          },
+          { "id": "hs-desk", "kind": "nav", "refId": "dashboard", "x": 5, "y": 7 },
+          { "id": "hs-board", "kind": "nav", "refId": "board", "x": 10, "y": 0 },
+          { "id": "hs-notebook", "kind": "nav", "refId": "notebook", "x": 13, "y": 3 },
+          { "id": "hs-door-corridor", "kind": "door", "refId": "corridor", "x": 8, "y": 0, "entry": { "x": 3, "y": 4 } },
+          { "id": "hs-door-kitchen", "kind": "door", "refId": "kitchen", "x": 0, "y": 5, "entry": { "x": 6, "y": 8 } },
+          { "id": "hs-door-wintergarden", "kind": "door", "refId": "wintergarden", "x": 19, "y": 5, "entry": { "x": 7, "y": 8 } }
+        ]
       },
-      { "id": "hs-desk", "kind": "nav", "refId": "dashboard", "x": 5, "y": 7 },
-      { "id": "hs-board", "kind": "nav", "refId": "board", "x": 10, "y": 0 },
-      { "id": "hs-notebook", "kind": "nav", "refId": "notebook", "x": 13, "y": 3 }
+      {
+        "locationId": "corridor",
+        "tiles": [
+          "####################",
+          "#..................#",
+          "#..rrrrrrrrrrrrrr..#",
+          "#..rrrrrrrrrrrrrr..#",
+          "#..................#",
+          "####################"
+        ],
+        "spawn": { "x": 3, "y": 4 },
+        "hotspots": [
+          { "id": "hs-nadir", "kind": "character", "refId": "nadir", "x": 10, "y": 2 },
+          { "id": "hs-cctv", "kind": "evidence", "refId": "ev-cctv", "x": 18, "y": 1 },
+          { "id": "hs-door-salon", "kind": "door", "refId": "salon", "x": 3, "y": 5, "entry": { "x": 8, "y": 1 } },
+          { "id": "hs-door-study", "kind": "door", "refId": "study", "x": 16, "y": 0, "entry": { "x": 6, "y": 8 } }
+        ]
+      },
+      {
+        "locationId": "study",
+        "tiles": [
+          "##www###www###",
+          "#............#",
+          "#tt.......p..#",
+          "#tt..........#",
+          "#............#",
+          "#....rrrr....#",
+          "#....rrrr....#",
+          "#............#",
+          "#............#",
+          "##############"
+        ],
+        "spawn": { "x": 6, "y": 8 },
+        "hotspots": [
+          { "id": "hs-crime-scene", "kind": "evidence", "refId": "ev-crime-scene", "x": 6, "y": 5 },
+          { "id": "hs-whiskey", "kind": "evidence", "refId": "ev-whiskey-glass", "x": 2, "y": 2 },
+          { "id": "hs-threat-letter", "kind": "evidence", "refId": "ev-threat-letter", "x": 1, "y": 3 },
+          { "id": "hs-pill-bottle", "kind": "evidence", "refId": "ev-pill-bottle", "x": 9, "y": 6 },
+          { "id": "hs-door-corridor", "kind": "door", "refId": "corridor", "x": 6, "y": 9, "entry": { "x": 16, "y": 1 } }
+        ]
+      },
+      {
+        "locationId": "kitchen",
+        "tiles": [
+          "##ww####ww####",
+          "#tttt....ttt.#",
+          "#............#",
+          "#............#",
+          "#....tt......#",
+          "#....tt......#",
+          "#............#",
+          "#.p..........#",
+          "#............#",
+          "##############"
+        ],
+        "spawn": { "x": 6, "y": 8 },
+        "hotspots": [
+          { "id": "hs-asli", "kind": "character", "refId": "asli", "x": 9, "y": 3 },
+          { "id": "hs-gloves", "kind": "evidence", "refId": "ev-gloves", "x": 10, "y": 1 },
+          { "id": "hs-door-salon", "kind": "door", "refId": "salon", "x": 6, "y": 9, "entry": { "x": 1, "y": 5 } }
+        ]
+      },
+      {
+        "locationId": "wintergarden",
+        "tiles": [
+          "#wwwww####wwwww#",
+          "#..............#",
+          "#.p..........p.#",
+          "#....rrrrrr....#",
+          "#....rrrrrr....#",
+          "#.p..........p.#",
+          "#..............#",
+          "#.p..........p.#",
+          "#..............#",
+          "################"
+        ],
+        "spawn": { "x": 7, "y": 8 },
+        "hotspots": [
+          { "id": "hs-emre", "kind": "character", "refId": "emre", "x": 10, "y": 4 },
+          { "id": "hs-door-salon", "kind": "door", "refId": "salon", "x": 7, "y": 9, "entry": { "x": 18, "y": 5 } }
+        ]
+      }
     ]
   },
   "solution": {

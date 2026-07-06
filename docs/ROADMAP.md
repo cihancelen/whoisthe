@@ -61,9 +61,15 @@ tabanlı kaldığı için depo hâlâ binarysiz), tek seferlik offscreen sahne
 render'ı, yön + yürüme salınımlı oyuncu sprite'ı, hue-tonlu karakter
 sprite'ları. Asset yüklenemezse prosedürel çizime düşer (`WorldAssets.ts`).
 
-**Kalanlar:** tüm mekânlar + mekânlar arası geçiş, click-to-move ve mobil
-dokunmatik kontrol, kalan ekranların (Deliller/Zaman/Kişiler) diegetik
-karşılıkları, el yapımı/üretilmiş nihai art asset'leri.
+**Adım 3 tamamlandı (main):** çoklu mekân — `world.scenes` yapısı, konağın
+5 mekânı da gezilebilir (salon, koridor, çalışma odası, mutfak, kışlık bahçe),
+`door` hotspot'larıyla karartmalı sahne geçişi, karakter ve deliller kendi
+mekânlarına dağıtıldı (Nadir koridorda, Aslı mutfakta, Emre kışlık bahçede,
+olay yeri delilleri çalışma odasında).
+
+**Kalanlar:** click-to-move ve mobil dokunmatik kontrol, kalan ekranların
+(Deliller/Zaman/Kişiler) diegetik karşılıkları, el yapımı/üretilmiş nihai
+art asset'leri, mekâna özel tileset'ler (mutfak fayansı, bahçe camekânı).
 
 ## 🎭 Sürekli iş — sorgu gerçekçiliği
 İlk adım tamamlandı (main): NPC cevaptan önce "düşünüyor" (nokta animasyonu),

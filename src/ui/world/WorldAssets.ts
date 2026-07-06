@@ -19,6 +19,8 @@ const TILE_FILES: Record<string, string> = {
   w: 'window',
   t: 'table',
   p: 'plant',
+  /** Tile değil: door hotspot'ları bu görselle çizilir. */
+  door: 'door',
 };
 
 export class WorldAssets {

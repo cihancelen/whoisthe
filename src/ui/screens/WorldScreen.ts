@@ -1,18 +1,18 @@
 /**
- * WorldScreen — kuş bakışı mekân görünümü (spike/topdown-view).
- * Teknik not: Sahne tamamen case.json'daki `world` bölümünden çizilir; motor
+ * WorldScreen — kuş bakışı dünya görünümü (Faz 8: oyunun ana sahnesi).
+ * Teknik not: Dünya, case.json'daki `world.scenes` listesinden çizilir; motor
  * durumuna yalnızca mevcut aksiyonlarla dokunulur (evidence/examine, diyalog
- * ekranına geçiş). Oyuncu konumu görünüme özel geçici durumdur — kayda
- * yazılmaz; multiplayer'da state yerine presence kanalına taşınır. Tile'lar
- * prosedürel çizilir; gerçek texture geldiğinde yalnızca çizim fonksiyonları
- * değişir, veri formatı ve etkileşim aynı kalır.
+ * ekranına geçiş). Oyuncu konumu ve aktif mekân görünüme özel geçici durumdur —
+ * kayda yazılmaz; multiplayer'da state yerine presence kanalına taşınır.
+ * Kapı hotspot'ları sahneler arası geçiş yapar (kısa karartma ile). Texture'lar
+ * WorldAssets'ten gelir; eksikse tile başına prosedürel çizime düşülür.
  */
 
 import { CaseScreen } from '../CaseShell';
 import { el } from '../../core/dom';
 import type { AppContext } from '../AppContext';
 import type { ScreenParams } from '../../core/ScreenManager';
-import type { WorldData, WorldHotspot } from '../../engine/types';
+import type { WorldData, WorldSceneData, WorldHotspot } from '../../engine/types';
 import { evaluateCondition } from '../../engine/conditions';
 import { WorldAssets } from '../world/WorldAssets';
 
@@ -21,6 +21,7 @@ const SPEED = 5; // tile/sn
 const RADIUS = 0.32; // oyuncu yarıçapı (tile)
 const REACH = 1.25; // etkileşim menzili (tile)
 const SOLID = '#tpw';
+const FADE_SPEED = 3.5; // sahne geçiş karartması (1/sn)
 
 /** nav hotspot'larının ekran adı → sekme etiketi eşlemesi. */
 const NAV_LABEL_KEYS: Record<string, string> = {
@@ -41,11 +42,13 @@ interface HotspotView {
 }
 
 export class WorldScreen extends CaseScreen {
-  private world: WorldData | null = null;
+  private worldData: WorldData | null = null;
+  private sceneData: WorldSceneData | null = null;
   private canvas!: HTMLCanvasElement;
   private g!: CanvasRenderingContext2D;
   private stage!: HTMLElement;
   private promptEl!: HTMLElement;
+  private locationEl!: HTMLElement;
   private cols = 0;
   private rows = 0;
   private px = 0;
@@ -58,55 +61,44 @@ export class WorldScreen extends CaseScreen {
   private disposers: Array<() => void> = [];
   private accent = '#a83232';
   private gold = '#b98a44';
-  private assets = new WorldAssets();
+  /** Tileset başına bir kez yüklenir; sahneler arası geçişte yeniden inmez. */
+  private assetsCache = new Map<string, WorldAssets>();
+  private assets: WorldAssets | null = null;
   /** Texture'lar hazır olunca bir kez çizilen statik sahne (dpr çözünürlüğünde). */
-  private scene: HTMLCanvasElement | null = null;
+  private still: HTMLCanvasElement | null = null;
   private dpr = 1;
   private facing = Math.PI / 2; // güneye bakar
   private moving = false;
   private bobT = 0;
+  /** 1 = tam karanlık; sahne geçişinde 1'den 0'a iner. */
+  private fade = 0;
 
   constructor(ctx: AppContext) {
     super(ctx, 'world');
   }
 
-  override onEnter(_params: ScreenParams): void {
+  override onEnter(params: ScreenParams): void {
     const { i18n } = this.ctx;
     const world = this.session.caseData.world ?? null;
-    this.world = world;
+    this.worldData = world;
     if (!world) {
       this.content.append(el('p', { class: 'world-empty', text: i18n.t('world.none') }));
       return;
     }
 
-    this.cols = world.tiles[0]?.length ?? 0;
-    this.rows = world.tiles.length;
-    this.px = world.spawn.x + 0.5;
-    this.py = world.spawn.y + 0.5;
-
     const tokens = getComputedStyle(document.documentElement);
     this.accent = tokens.getPropertyValue('--accent').trim() || this.accent;
     this.gold = tokens.getPropertyValue('--gold').trim() || this.gold;
+    this.dpr = window.devicePixelRatio || 1;
 
     this.canvas = el('canvas', { class: 'world-canvas' });
-    this.dpr = window.devicePixelRatio || 1;
-    this.canvas.width = this.cols * TILE * this.dpr;
-    this.canvas.height = this.rows * TILE * this.dpr;
-    this.canvas.style.aspectRatio = `${this.cols * TILE} / ${this.rows * TILE}`;
     const g = this.canvas.getContext('2d');
     if (!g) return;
     this.g = g;
-    g.scale(this.dpr, this.dpr);
-
-    // Texture'lar arka planda yüklenir; gelene dek prosedürel çizim çalışır.
-    const hues = [...new Set(this.session.caseData.characters.map((c) => c.portrait.hue))];
-    void this.assets.load(world.tileset ?? 'base', hues).then(() => {
-      if (this.world && this.assets.ready) this.buildScene();
-    });
 
     this.promptEl = el('div', { class: 'world-prompt', style: { display: 'none' } });
     this.stage = el('div', { class: 'world-stage' }, this.canvas, this.promptEl);
-    const locationName = this.session.caseData.locations.find((l) => l.id === world.locationId)?.name;
+    this.locationEl = el('span', { class: 'world-location' });
     this.content.append(
       el(
         'div',
@@ -115,7 +107,7 @@ export class WorldScreen extends CaseScreen {
         el(
           'div',
           { class: 'world-footer' },
-          locationName ? el('span', { class: 'world-location', text: i18n.lt(locationName) }) : null,
+          this.locationEl,
           el('span', { class: 'world-hint', text: i18n.t('world.hint') }),
         ),
       ),
@@ -138,7 +130,7 @@ export class WorldScreen extends CaseScreen {
     // Hotspot görünürlüğü koşullara bağlı — her state değişiminde tazele.
     this.disposers.push(this.session.store.on('changed', () => this.refreshHotspots()));
 
-    this.refreshHotspots();
+    this.switchScene(params.loc ?? world.start, undefined, true);
     this.last = performance.now();
     this.raf = requestAnimationFrame((t) => this.loop(t));
   }
@@ -149,13 +141,58 @@ export class WorldScreen extends CaseScreen {
     this.disposers = [];
   }
 
+  // --- sahne -----------------------------------------------------------------
+
+  /** Aktif sahneyi değiştirir; entry verilmezse sahnenin spawn'ı kullanılır. */
+  private switchScene(locationId: string, entry?: { x: number; y: number }, instant = false): void {
+    const scene = this.worldData?.scenes.find((s) => s.locationId === locationId);
+    if (!scene) {
+      console.error(`[WorldScreen] Tanımsız sahne: ${locationId}`);
+      return;
+    }
+    this.sceneData = scene;
+    this.cols = scene.tiles[0]?.length ?? 0;
+    this.rows = scene.tiles.length;
+    const at = entry ?? scene.spawn;
+    this.px = at.x + 0.5;
+    this.py = at.y + 0.5;
+    this.still = null;
+    this.fade = instant ? 0 : 1;
+
+    // Boyut değişimi canvas durumunu sıfırlar — scale yeniden kurulur.
+    this.canvas.width = this.cols * TILE * this.dpr;
+    this.canvas.height = this.rows * TILE * this.dpr;
+    this.canvas.style.aspectRatio = `${this.cols * TILE} / ${this.rows * TILE}`;
+    this.g.scale(this.dpr, this.dpr);
+
+    const locationName = this.session.caseData.locations.find((l) => l.id === scene.locationId)?.name;
+    this.locationEl.textContent = locationName ? this.ctx.i18n.lt(locationName) : scene.locationId;
+
+    const tileset = scene.tileset ?? 'base';
+    const cached = this.assetsCache.get(tileset);
+    if (cached) {
+      this.assets = cached;
+      if (cached.ready) this.buildStill();
+    } else {
+      const fresh = new WorldAssets();
+      this.assets = fresh;
+      this.assetsCache.set(tileset, fresh);
+      const hues = [...new Set(this.session.caseData.characters.map((c) => c.portrait.hue))];
+      void fresh.load(tileset, hues).then(() => {
+        // Yükleme bitene dek sahne değişmiş olabilir — hâlâ bu tileset'teyse çiz.
+        if (fresh.ready && this.assets === fresh && this.sceneData) this.buildStill();
+      });
+    }
+    this.refreshHotspots();
+  }
+
   // --- durum -----------------------------------------------------------------
 
   private refreshHotspots(): void {
     const state = this.session.store.getState();
     const { caseData } = this.session;
     const { i18n } = this.ctx;
-    this.hotspots = (this.world?.hotspots ?? [])
+    this.hotspots = (this.sceneData?.hotspots ?? [])
       .filter((h) => !h.requires || evaluateCondition(h.requires, state))
       .filter((h) => h.kind !== 'evidence' || state.unlockedEvidence.includes(h.refId))
       .map((h) => {
@@ -174,6 +211,16 @@ export class WorldScreen extends CaseScreen {
           const label = labelKey ? i18n.t(labelKey) : h.refId;
           return { spot: h, label, hue: null, initials: label.slice(0, 1).toUpperCase(), examined: false };
         }
+        if (h.kind === 'door') {
+          const loc = caseData.locations.find((l) => l.id === h.refId);
+          return {
+            spot: h,
+            label: loc ? i18n.lt(loc.name) : h.refId,
+            hue: null,
+            initials: '',
+            examined: false,
+          };
+        }
         const ev = caseData.evidence.find((e) => e.id === h.refId);
         return {
           spot: h,
@@ -184,10 +231,11 @@ export class WorldScreen extends CaseScreen {
         };
       });
     this.near = null;
+    this.updatePrompt();
   }
 
   private tileAt(tx: number, ty: number): string {
-    return this.world?.tiles[ty]?.[tx] ?? '#';
+    return this.sceneData?.tiles[ty]?.[tx] ?? '#';
   }
 
   private blocked(x: number, y: number): boolean {
@@ -201,7 +249,7 @@ export class WorldScreen extends CaseScreen {
 
   private interact(): void {
     const near = this.near;
-    if (!near) return;
+    if (!near || this.fade > 0.2) return;
     if (near.spot.kind === 'character') {
       // Sorgu bitince dünyaya dönülsün (bkz. DialogueScreen `from` paramı).
       this.ctx.screens.navigate('dialogue', { characterId: near.spot.refId, from: 'world' });
@@ -209,6 +257,10 @@ export class WorldScreen extends CaseScreen {
     }
     if (near.spot.kind === 'nav') {
       this.ctx.screens.navigate(near.spot.refId);
+      return;
+    }
+    if (near.spot.kind === 'door') {
+      this.switchScene(near.spot.refId, near.spot.entry);
       return;
     }
     if (!near.examined) {
@@ -221,6 +273,7 @@ export class WorldScreen extends CaseScreen {
   private loop(t: number): void {
     const dt = Math.min((t - this.last) / 1000, 0.05);
     this.last = t;
+    if (this.fade > 0) this.fade = Math.max(0, this.fade - dt * FADE_SPEED);
     this.update(dt);
     this.draw(t / 1000);
     this.raf = requestAnimationFrame((next) => this.loop(next));
@@ -272,6 +325,8 @@ export class WorldScreen extends CaseScreen {
     }
     if (near.spot.kind === 'nav') {
       this.promptEl.textContent = `[E] ${near.label}`;
+    } else if (near.spot.kind === 'door') {
+      this.promptEl.textContent = `[E] → ${near.label}`;
     } else {
       const verb =
         near.spot.kind === 'character'
@@ -298,8 +353,8 @@ export class WorldScreen extends CaseScreen {
 
   private draw(time: number): void {
     const g = this.g;
-    if (this.scene) {
-      g.drawImage(this.scene, 0, 0, this.cols * TILE, this.rows * TILE);
+    if (this.still) {
+      g.drawImage(this.still, 0, 0, this.cols * TILE, this.rows * TILE);
     } else {
       for (let y = 0; y < this.rows; y++) {
         for (let x = 0; x < this.cols; x++) {
@@ -310,15 +365,19 @@ export class WorldScreen extends CaseScreen {
     for (const h of this.hotspots) this.drawHotspot(g, h, time);
     this.drawPlayer(g);
     this.drawVignette(g);
+    if (this.fade > 0) {
+      g.fillStyle = `rgba(0,0,0,${this.fade.toFixed(3)})`;
+      g.fillRect(0, 0, this.cols * TILE, this.rows * TILE);
+    }
   }
 
   /** Texture'lar hazır: statik sahneyi bir kez dpr çözünürlüğünde çiz. */
-  private buildScene(): void {
-    const scene = document.createElement('canvas');
-    scene.width = this.cols * TILE * this.dpr;
-    scene.height = this.rows * TILE * this.dpr;
-    const g = scene.getContext('2d');
-    if (!g) return;
+  private buildStill(): void {
+    const still = document.createElement('canvas');
+    still.width = this.cols * TILE * this.dpr;
+    still.height = this.rows * TILE * this.dpr;
+    const g = still.getContext('2d');
+    if (!g || !this.assets) return;
     g.scale(this.dpr, this.dpr);
 
     for (let y = 0; y < this.rows; y++) {
@@ -350,7 +409,7 @@ export class WorldScreen extends CaseScreen {
         }
       }
     }
-    this.scene = scene;
+    this.still = still;
   }
 
   private drawTile(g: CanvasRenderingContext2D, ch: string, tx: number, ty: number): void {
@@ -457,7 +516,7 @@ export class WorldScreen extends CaseScreen {
       g.ellipse(cx, cy + 12, 12, 5, 0, 0, Math.PI * 2);
       g.fill();
 
-      const sprite = h.hue !== null ? this.assets.actor(h.hue) : undefined;
+      const sprite = h.hue !== null ? this.assets?.actor(h.hue) : undefined;
       if (sprite) {
         g.drawImage(sprite, cx - 24, cy - 24, 48, 48);
         g.strokeStyle = active ? this.gold : color;
@@ -484,6 +543,39 @@ export class WorldScreen extends CaseScreen {
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillText(h.initials, cx, cy + 0.5);
+      return;
+    }
+
+    if (h.spot.kind === 'door') {
+      const img = this.assets?.tile('door');
+      // Yan duvarlardaki kapılar içeri bakacak şekilde döndürülür.
+      const angle = h.spot.x === 0 ? Math.PI / 2 : h.spot.x === this.cols - 1 ? -Math.PI / 2 : 0;
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(angle);
+      if (img) {
+        g.drawImage(img, -TILE / 2, -TILE / 2, TILE, TILE);
+      } else {
+        g.fillStyle = '#3c2917';
+        g.fillRect(-TILE / 2 + 8, -TILE / 2 + 2, TILE - 16, TILE - 4);
+        g.strokeStyle = '#221507';
+        g.lineWidth = 3;
+        g.strokeRect(-TILE / 2 + 8, -TILE / 2 + 2, TILE - 16, TILE - 4);
+        g.fillStyle = this.gold;
+        g.beginPath();
+        g.arc(TILE / 2 - 16, 0, 2.5, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.restore();
+      if (active) {
+        g.strokeStyle = this.gold;
+        g.lineWidth = 2;
+        g.globalAlpha = 0.9;
+        g.beginPath();
+        g.arc(cx, cy, 18 + pulse, 0, Math.PI * 2);
+        g.stroke();
+        g.globalAlpha = 1;
+      }
       return;
     }
 
@@ -551,7 +643,7 @@ export class WorldScreen extends CaseScreen {
     g.ellipse(cx, cy + 11, 12, 5, 0, 0, Math.PI * 2);
     g.fill();
 
-    const sprite = this.assets.player();
+    const sprite = this.assets?.player();
     if (sprite) {
       // Sprite güneye bakar; hareket yönüne döndür, yürürken hafif salın.
       const bob = this.moving ? Math.sin(this.bobT) * 1.3 : 0;

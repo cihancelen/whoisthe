@@ -116,17 +116,22 @@ export interface LocationData {
 
 export interface WorldHotspot {
   id: string;
-  kind: 'character' | 'evidence' | 'nav';
-  /** kind'a göre characterId, evidenceId veya ekran adı (nav: masa→dashboard, duvar panosu→board…). */
+  kind: 'character' | 'evidence' | 'nav' | 'door';
+  /**
+   * kind'a göre: characterId, evidenceId, ekran adı (nav: masa→dashboard,
+   * duvar panosu→board…) veya hedef mekânın locationId'si (door).
+   */
   refId: string;
   /** Tile koordinatı (sol üst köşe 0,0). */
   x: number;
   y: number;
+  /** door: oyuncunun hedef sahnede belireceği tile (yoksa hedefin spawn'ı). */
+  entry?: { x: number; y: number };
   /** Görünürlük kapısı — sağlanana dek hotspot sahnede belirmez. */
   requires?: Condition;
 }
 
-export interface WorldData {
+export interface WorldSceneData {
   locationId: string;
   /** public/assets/world/<tileset>/ klasörü; yoksa 'base'. */
   tileset?: string;
@@ -134,6 +139,12 @@ export interface WorldData {
   tiles: string[];
   spawn: { x: number; y: number };
   hotspots: WorldHotspot[];
+}
+
+export interface WorldData {
+  /** Vakanın başladığı mekân (locationId). */
+  start: string;
+  scenes: WorldSceneData[];
 }
 
 export interface CaseEventData {

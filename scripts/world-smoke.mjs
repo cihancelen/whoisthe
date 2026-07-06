@@ -90,6 +90,18 @@ await page.keyboard.press('e');
 await page.waitForSelector('.desk', { timeout: 5000 });
 const deskOpened = true;
 
-console.log(JSON.stringify({ tabVisible, promptGuest, promptAfterExamine, promptMeral, examinedInList, promptDesk, deskOpened, errors }, null, 2));
+// Kapı geçişi: mekâna dön, batı duvarındaki mutfak kapısına yürü → sahne değişmeli
+await clickText('.case-nav__tab', 'Mekân');
+await page.waitForSelector('.world-canvas', { timeout: 5000 });
+await sleep(300);
+await hold('a', 1900);
+await hold('w', 1080);
+const promptDoor = await prompt();
+await page.keyboard.press('e');
+await sleep(700);
+const locationAfterDoor = await page.evaluate(() => document.querySelector('.world-location')?.textContent);
+await page.screenshot({ path: SHOTS + 'w7-kitchen.png' });
+
+console.log(JSON.stringify({ tabVisible, promptGuest, promptAfterExamine, promptMeral, examinedInList, promptDesk, deskOpened, promptDoor, locationAfterDoor, errors }, null, 2));
 await browser.close();
 process.exit(errors.length ? 1 : 0);
