@@ -48,16 +48,16 @@ const tabVisible = await page.evaluate(() =>
 await sleep(500);
 await page.screenshot({ path: SHOTS + 'w1-world-enter.png' });
 
-// Konukevi listesine yürü: spawn (10.5,10.5) → hotspot (12.5,8.5)
-await hold('d', 420);
-await hold('w', 400);
+// Click-to-move: davetli listesi hotspot'una tıkla → yürüsün, varınca incelesin
+const guestPx = await page.evaluate(() => {
+  const r = document.querySelector('.world-canvas').getBoundingClientRect();
+  return { x: r.left + (12.5 / 20) * r.width, y: r.top + (8.5 / 12) * r.height };
+});
+await page.mouse.click(guestPx.x, guestPx.y);
+await sleep(1800);
 await page.screenshot({ path: SHOTS + 'w2-near-guestlist.png' });
-const promptGuest = await prompt();
-
-// E ile incele
-await page.keyboard.press('e');
-await sleep(400);
-const promptAfterExamine = await prompt();
+const promptGuest = await prompt(); // otomatik examine sonrası "İncelendi ✓ — …" beklenir
+const promptAfterExamine = promptGuest;
 await page.screenshot({ path: SHOTS + 'w3-examined.png' });
 
 // Meral'e yürü: (12.5,8.5) → sol ~8 tile, yukarı ~5 tile

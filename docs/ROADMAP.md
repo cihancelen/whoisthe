@@ -67,9 +67,14 @@ sprite'ları. Asset yüklenemezse prosedürel çizime düşer (`WorldAssets.ts`)
 mekânlarına dağıtıldı (Nadir koridorda, Aslı mutfakta, Emre kışlık bahçede,
 olay yeri delilleri çalışma odasında).
 
-**Kalanlar:** click-to-move ve mobil dokunmatik kontrol, kalan ekranların
-(Deliller/Zaman/Kişiler) diegetik karşılıkları, el yapımı/üretilmiş nihai
-art asset'leri, mekâna özel tileset'ler (mutfak fayansı, bahçe camekânı).
+**Adım 4 tamamlandı (main):** click-to-move + dokunmatik — tıklanan/dokunulan
+tile'a BFS ile yol bulunur, hotspot'a tıklanınca varışta otomatik etkileşilir
+(menzildeyse dokunmak = E), klavye girişi yolu iptal eder, hedef işareti
+çizilir. Mobil oynanabilirliğin önü açıldı (`touch-action: none`).
+
+**Kalanlar:** kalan ekranların (Deliller/Zaman/Kişiler) diegetik karşılıkları,
+el yapımı/üretilmiş nihai art asset'leri, mekâna özel tileset'ler (mutfak
+fayansı, bahçe camekânı), mobil UI ölçekleme testleri.
 
 ## 🎭 Sürekli iş — sorgu gerçekçiliği
 İlk adım tamamlandı (main): NPC cevaptan önce "düşünüyor" (nokta animasyonu),

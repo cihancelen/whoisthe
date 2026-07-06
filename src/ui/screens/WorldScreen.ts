@@ -72,6 +72,12 @@ export class WorldScreen extends CaseScreen {
   private bobT = 0;
   /** 1 = tam karanlık; sahne geçişinde 1'den 0'a iner. */
   private fade = 0;
+  /** Click-to-move: sıradaki tile merkezleri; klavye girişi iptal eder. */
+  private path: Array<{ x: number; y: number }> = [];
+  /** Yol bitince otomatik etkileşilecek hotspot (tıklanan). */
+  private pendingInteract: HotspotView | null = null;
+  /** Hedef işareti (çizim için). */
+  private target: { x: number; y: number } | null = null;
 
   constructor(ctx: AppContext) {
     super(ctx, 'world');
@@ -127,6 +133,13 @@ export class WorldScreen extends CaseScreen {
     window.addEventListener('keyup', onKeyUp);
     this.disposers.push(() => window.removeEventListener('keydown', onKeyDown));
     this.disposers.push(() => window.removeEventListener('keyup', onKeyUp));
+    // Fare + dokunmatik: tıklanan yere yürü, hotspot'a tıklandıysa varınca etkileş.
+    const onPointerDown = (e: PointerEvent) => {
+      e.preventDefault();
+      this.handlePointer(e);
+    };
+    this.canvas.addEventListener('pointerdown', onPointerDown);
+    this.disposers.push(() => this.canvas.removeEventListener('pointerdown', onPointerDown));
     // Hotspot görünürlüğü koşullara bağlı — her state değişiminde tazele.
     this.disposers.push(this.session.store.on('changed', () => this.refreshHotspots()));
 
@@ -158,6 +171,9 @@ export class WorldScreen extends CaseScreen {
     this.py = at.y + 0.5;
     this.still = null;
     this.fade = instant ? 0 : 1;
+    this.path = [];
+    this.pendingInteract = null;
+    this.target = null;
 
     // Boyut değişimi canvas durumunu sıfırlar — scale yeniden kurulur.
     this.canvas.width = this.cols * TILE * this.dpr;
@@ -247,6 +263,74 @@ export class WorldScreen extends CaseScreen {
     return false;
   }
 
+  private walkable(tx: number, ty: number): boolean {
+    return tx >= 0 && ty >= 0 && tx < this.cols && ty < this.rows && !SOLID.includes(this.tileAt(tx, ty));
+  }
+
+  // --- click-to-move ----------------------------------------------------------
+
+  private handlePointer(e: PointerEvent): void {
+    if (this.fade > 0.2) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const wx = ((e.clientX - rect.left) / rect.width) * this.cols;
+    const wy = ((e.clientY - rect.top) / rect.height) * this.rows;
+
+    const hit = this.hotspots.find((h) => Math.hypot(h.spot.x + 0.5 - wx, h.spot.y + 0.5 - wy) < 0.9);
+    if (hit && Math.hypot(hit.spot.x + 0.5 - this.px, hit.spot.y + 0.5 - this.py) <= REACH) {
+      // Zaten menzilde: dokunmak = E.
+      this.near = hit;
+      this.interact();
+      return;
+    }
+
+    const goal = hit
+      ? (tx: number, ty: number) =>
+          Math.hypot(hit.spot.x + 0.5 - (tx + 0.5), hit.spot.y + 0.5 - (ty + 0.5)) <= REACH
+      : (tx: number, ty: number) => tx === Math.floor(wx) && ty === Math.floor(wy);
+    const path = this.findPath(goal);
+    if (!path) return;
+    this.path = path;
+    this.pendingInteract = hit ?? null;
+    const last = path[path.length - 1];
+    this.target = hit ? null : (last ?? null);
+  }
+
+  /** BFS: oyuncunun tile'ından goal'ü sağlayan en yakın yürünebilir tile'a. */
+  private findPath(goal: (tx: number, ty: number) => boolean): Array<{ x: number; y: number }> | null {
+    const sx = Math.floor(this.px);
+    const sy = Math.floor(this.py);
+    if (goal(sx, sy)) return [];
+    const key = (x: number, y: number) => y * this.cols + x;
+    const parents = new Map<number, number>();
+    parents.set(key(sx, sy), -1);
+    const queue: Array<[number, number]> = [[sx, sy]];
+    while (queue.length > 0) {
+      const [cx, cy] = queue.shift()!;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (!this.walkable(nx, ny) || parents.has(key(nx, ny))) continue;
+        parents.set(key(nx, ny), key(cx, cy));
+        if (goal(nx, ny)) {
+          const path: Array<{ x: number; y: number }> = [];
+          let cursor = key(nx, ny);
+          while (cursor !== key(sx, sy)) {
+            path.unshift({ x: cursor % this.cols, y: Math.floor(cursor / this.cols) });
+            cursor = parents.get(cursor)!;
+          }
+          return path;
+        }
+        queue.push([nx, ny]);
+      }
+    }
+    return null;
+  }
+
   private interact(): void {
     const near = this.near;
     if (!near || this.fade > 0.2) return;
@@ -286,6 +370,34 @@ export class WorldScreen extends CaseScreen {
     if (dx !== 0 && dy !== 0) {
       dx *= Math.SQRT1_2;
       dy *= Math.SQRT1_2;
+    }
+    // Klavye girişi click-to-move yolunu iptal eder.
+    if ((dx !== 0 || dy !== 0) && this.path.length > 0) {
+      this.path = [];
+      this.pendingInteract = null;
+      this.target = null;
+    }
+    if (dx === 0 && dy === 0 && this.path.length > 0) {
+      const wp = this.path[0]!;
+      const tx = wp.x + 0.5 - this.px;
+      const ty = wp.y + 0.5 - this.py;
+      const dist = Math.hypot(tx, ty);
+      if (dist < 0.12) {
+        this.path.shift();
+        if (this.path.length === 0) {
+          this.target = null;
+          const pending = this.pendingInteract;
+          this.pendingInteract = null;
+          if (pending && Math.hypot(pending.spot.x + 0.5 - this.px, pending.spot.y + 0.5 - this.py) <= REACH) {
+            this.near = pending;
+            this.interact();
+            return;
+          }
+        }
+      } else {
+        dx = tx / dist;
+        dy = ty / dist;
+      }
     }
     if (dx !== 0 || dy !== 0) {
       this.facing = Math.atan2(dy, dx);
@@ -361,6 +473,17 @@ export class WorldScreen extends CaseScreen {
           this.drawTile(g, this.tileAt(x, y), x, y);
         }
       }
+    }
+    if (this.target) {
+      const tx = (this.target.x + 0.5) * TILE;
+      const ty = (this.target.y + 0.5) * TILE;
+      g.strokeStyle = this.gold;
+      g.globalAlpha = 0.7;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(tx, ty, 8 + Math.sin(time * 6) * 2, 0, Math.PI * 2);
+      g.stroke();
+      g.globalAlpha = 1;
     }
     for (const h of this.hotspots) this.drawHotspot(g, h, time);
     this.drawPlayer(g);
