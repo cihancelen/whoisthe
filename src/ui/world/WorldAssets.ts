@@ -26,6 +26,8 @@ const TILE_FILES: Record<string, string> = {
 export class WorldAssets {
   private tiles = new Map<string, HTMLImageElement>();
   private actors = new Map<number, HTMLImageElement>();
+  private actorSvg: string | null = null;
+  private actorsPending = new Set<number>();
   private playerImg: HTMLImageElement | null = null;
   ready = false;
 
@@ -49,15 +51,11 @@ export class WorldAssets {
     jobs.push(
       fetch(`${base}actor.svg`)
         .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-        .then((svg) =>
-          Promise.all(
-            [...new Set(hues)].map((hue) =>
-              loadImage(svgToUrl(svg.replaceAll('__H__', String(hue))))
-                .then((img) => void this.actors.set(hue, img))
-                .catch(() => undefined),
-            ),
-          ),
-        )
+        .then((svg) => {
+          this.actorSvg = svg;
+          // Bilinen hue'ları (vaka karakterleri) önceden ısıt.
+          return Promise.all([...new Set(hues)].map((hue) => this.buildActor(hue)));
+        })
         .then(() => undefined)
         .catch(() => undefined),
     );
@@ -74,8 +72,24 @@ export class WorldAssets {
     return this.playerImg;
   }
 
+  /**
+   * Hue'ya boyalı aktör sprite'ı. Önceden üretilmemiş bir hue istenirse
+   * (ör. sonradan katılan oyuncu) arka planda üretilir — hazır olana dek
+   * çağıran prosedürel çizime düşer, birkaç kare sonra sprite belirir.
+   */
   actor(hue: number): HTMLImageElement | undefined {
-    return this.actors.get(hue);
+    const cached = this.actors.get(hue);
+    if (!cached) void this.buildActor(hue);
+    return cached;
+  }
+
+  private buildActor(hue: number): Promise<void> {
+    if (!this.actorSvg || this.actors.has(hue) || this.actorsPending.has(hue)) return Promise.resolve();
+    this.actorsPending.add(hue);
+    return loadImage(svgToUrl(this.actorSvg.replaceAll('__H__', String(hue))))
+      .then((img) => void this.actors.set(hue, img))
+      .catch(() => undefined)
+      .then(() => void this.actorsPending.delete(hue));
   }
 }
 

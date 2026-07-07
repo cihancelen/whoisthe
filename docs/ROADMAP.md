@@ -29,9 +29,13 @@ snapshot'ı + aksiyon log'unu replay edip aynı state'e düşer. Pano, delil,
 sorgu, suçlama — her şey otomatik senkron. Oda rozeti kabukta, katılan/ayrılan
 toast'ları var. Duman testi: `scripts/mp-smoke.mjs` (iki tarayıcı, çift yönlü).
 
-**Kalanlar:** dünya sahnesinde diğer oyuncuların görünmesi (presence kanalı),
-kopan bağlantıda yeniden bağlanma, relay'in internete açılması (deploy),
-sıra tabanlı local multiplayer UI.
+**Presence tamamlandı (main):** diğer dedektifler konakta görünür — konum/yön
+120 ms'de bir ayrı kanaldan akar (aksiyon log'una girmez), istemci tarafında
+yumuşatılır, hue tonlu sprite + isim etiketiyle çizilir; sekmeye geçen oyuncu
+soluklaşır, ayrılan silinir. Sprite'lar hue bazında talep üzerine üretilir.
+
+**Kalanlar:** kopan bağlantıda yeniden bağlanma, relay'in internete açılması
+(deploy), sıra tabanlı local multiplayer UI.
 
 ### Faz 5 — AI destekli NPC
 DialogueNode sözleşmesini üreten kaynak entegrasyonu (üretilmiş diyalog düğümleri,

@@ -62,6 +62,22 @@ await b.type('.mp-code', code);
 await clickText(b, '.mp-join', 'Katıl');
 await b.waitForSelector('.world-canvas', { timeout: 8000 });
 const joinBadge = await b.$eval('.case-shell__badge--room', (n) => n.textContent.trim().slice(-4));
+
+// Presence: B, A'nın dedektifini sahnede görmeli (A hâlâ dünyada)
+let peerVisible = false;
+try {
+  await b.waitForFunction(
+    () => document.querySelector('.world-stage')?.dataset.peers === '1',
+    { polling: 200, timeout: 6000 },
+  );
+  peerVisible = true;
+} catch { errors.push('presence: misafir hostu sahnede görmedi'); }
+// A biraz yürüsün ki ekran görüntüsünde iki dedektif ayrışsın
+await a.bringToFront();
+await a.keyboard.down('d');
+await sleep(600);
+await a.keyboard.up('d');
+await sleep(400);
 await b.screenshot({ path: SHOTS + 'mp2-guest-world.png' });
 
 // --- A delil inceler → B'de kilit açılmalı (A→B senkron) ---
@@ -101,7 +117,7 @@ try {
 await a.screenshot({ path: SHOTS + 'mp4-host-notebook.png' });
 
 // --- Katılım toast'ı hostta göründü mü? (players event) ---
-console.log(JSON.stringify({ code, joinBadge, pillOnGuest, noteOnHost, errors }, null, 2));
+console.log(JSON.stringify({ code, joinBadge, peerVisible, pillOnGuest, noteOnHost, errors }, null, 2));
 
 await browser.close();
 relay.kill();

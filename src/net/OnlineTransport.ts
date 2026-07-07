@@ -27,11 +27,21 @@ export interface OnlineSession {
   players: RoomPlayer[];
 }
 
+/** Dünya sahnesindeki geçici konum — state'e girmez (bkz. relay notu). */
+export interface PresencePos {
+  loc: string;
+  x: number;
+  y: number;
+  facing: number;
+  moving: boolean;
+}
+
 type ServerMsg =
   | { t: 'created'; code: string; player: RoomPlayer }
   | { t: 'joined'; code: string; player: RoomPlayer; caseId: string; state: CaseRuntimeState | null; log: GameAction[]; players: RoomPlayer[] }
   | { t: 'action'; action: GameAction }
   | { t: 'player'; kind: 'join' | 'leave'; player: RoomPlayer }
+  | { t: 'presence'; player: RoomPlayer; pos: PresencePos }
   | { t: 'error'; code: string };
 
 export class OnlineTransport implements Transport {
@@ -39,6 +49,7 @@ export class OnlineTransport implements Transport {
   readonly localPlayer: PlayerInfo;
   private handlers = new Set<(action: GameAction) => void>();
   private playerHandlers = new Set<(kind: 'join' | 'leave', player: RoomPlayer) => void>();
+  private presenceHandlers = new Set<(player: RoomPlayer, pos: PresencePos) => void>();
   private closeHandlers = new Set<() => void>();
 
   constructor(
@@ -51,6 +62,7 @@ export class OnlineTransport implements Transport {
       if (!msg) return;
       if (msg.t === 'action') this.handlers.forEach((h) => h(msg.action));
       if (msg.t === 'player') this.playerHandlers.forEach((h) => h(msg.kind, msg.player));
+      if (msg.t === 'presence') this.presenceHandlers.forEach((h) => h(msg.player, msg.pos));
     });
     ws.addEventListener('close', () => this.closeHandlers.forEach((h) => h()));
   }
@@ -69,6 +81,18 @@ export class OnlineTransport implements Transport {
   onPlayer(handler: (kind: 'join' | 'leave', player: RoomPlayer) => void): () => void {
     this.playerHandlers.add(handler);
     return () => this.playerHandlers.delete(handler);
+  }
+
+  /** Kendi konumunu yayınla — kısıtlanmış sıklıkta çağrılır (WorldScreen). */
+  sendPresence(pos: PresencePos): void {
+    if (this.ws.readyState !== WebSocket.OPEN) return;
+    this.ws.send(JSON.stringify({ t: 'presence', pos }));
+  }
+
+  /** Diğer oyuncuların konum akışı. */
+  onPresence(handler: (player: RoomPlayer, pos: PresencePos) => void): () => void {
+    this.presenceHandlers.add(handler);
+    return () => this.presenceHandlers.delete(handler);
   }
 
   /** Bağlantı koptuğunda (sunucu düştü vb.). */

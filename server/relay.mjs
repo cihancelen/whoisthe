@@ -103,6 +103,12 @@ wss.on('connection', (ws) => {
       const action = { ...msg.action, by: player.id };
       room.log.push(action);
       broadcast(room, { t: 'action', action });
+      return;
+    }
+
+    if (msg.t === 'presence' && room && player && msg.pos && typeof msg.pos === 'object') {
+      // Geçici veri: log'a YAZILMAZ, yalnızca diğerlerine akar (konum/yön).
+      broadcast(room, { t: 'presence', player, pos: msg.pos }, player.id);
     }
   });
 

@@ -15,6 +15,7 @@ import type { ScreenParams } from '../../core/ScreenManager';
 import type { WorldData, WorldSceneData, WorldHotspot } from '../../engine/types';
 import { evaluateCondition } from '../../engine/conditions';
 import { WorldAssets } from '../world/WorldAssets';
+import { OnlineTransport } from '../../net/OnlineTransport';
 
 const TILE = 48;
 const SPEED = 5; // tile/sn
@@ -40,6 +41,23 @@ interface HotspotView {
   initials: string;
   examined: boolean;
 }
+
+/** Çevrimiçi oyuncunun sahnedeki geçici görüntüsü (presence). */
+interface Peer {
+  name: string;
+  hue: number;
+  loc: string;
+  x: number;
+  y: number;
+  targetX: number;
+  targetY: number;
+  facing: number;
+  moving: boolean;
+  lastSeen: number;
+}
+
+const PRESENCE_INTERVAL_MS = 120;
+const PEER_STALE_MS = 2500;
 
 export class WorldScreen extends CaseScreen {
   private worldData: WorldData | null = null;
@@ -78,6 +96,10 @@ export class WorldScreen extends CaseScreen {
   private pendingInteract: HotspotView | null = null;
   /** Hedef işareti (çizim için). */
   private target: { x: number; y: number } | null = null;
+  /** Çevrimiçi oturum: diğer oyuncular (presence kanalı). */
+  private online: OnlineTransport | null = null;
+  private peers = new Map<string, Peer>();
+  private visiblePeerCount = -1;
 
   constructor(ctx: AppContext) {
     super(ctx, 'world');
@@ -142,6 +164,52 @@ export class WorldScreen extends CaseScreen {
     this.disposers.push(() => this.canvas.removeEventListener('pointerdown', onPointerDown));
     // Hotspot görünürlüğü koşullara bağlı — her state değişiminde tazele.
     this.disposers.push(this.session.store.on('changed', () => this.refreshHotspots()));
+
+    // Presence: çevrimiçi oturumda diğer dedektifler sahnede görünür.
+    const transport = this.session.transport;
+    if (transport instanceof OnlineTransport) {
+      this.online = transport;
+      this.disposers.push(
+        transport.onPresence((player, pos) => {
+          const peer = this.peers.get(player.id);
+          if (peer) {
+            peer.loc = pos.loc;
+            peer.targetX = pos.x;
+            peer.targetY = pos.y;
+            peer.facing = pos.facing;
+            peer.moving = pos.moving;
+            peer.lastSeen = performance.now();
+            // Sahne değiştirdiyse ışınla — eski mekândan süzülmesin.
+            if (peer.loc !== this.sceneData?.locationId) {
+              peer.x = pos.x;
+              peer.y = pos.y;
+            }
+          } else {
+            this.peers.set(player.id, {
+              name: player.name,
+              hue: player.hue,
+              loc: pos.loc,
+              x: pos.x,
+              y: pos.y,
+              targetX: pos.x,
+              targetY: pos.y,
+              facing: pos.facing,
+              moving: pos.moving,
+              lastSeen: performance.now(),
+            });
+          }
+        }),
+      );
+      this.disposers.push(
+        transport.onPlayer((kind, player) => {
+          if (kind === 'leave') this.peers.delete(player.id);
+        }),
+      );
+      // Gönderim rAF'a değil interval'a bağlı: sekme arka plandayken de
+      // (kısılmış hızda) akmaya devam eder — oyuncu haritadan silinmez.
+      const presenceTimer = window.setInterval(() => this.sendPresence(), PRESENCE_INTERVAL_MS);
+      this.disposers.push(() => window.clearInterval(presenceTimer));
+    }
 
     this.switchScene(params.loc ?? world.start, undefined, true);
     this.last = performance.now();
@@ -352,6 +420,17 @@ export class WorldScreen extends CaseScreen {
     }
   }
 
+  private sendPresence(): void {
+    if (!this.online || !this.sceneData) return;
+    this.online.sendPresence({
+      loc: this.sceneData.locationId,
+      x: this.px,
+      y: this.py,
+      facing: this.facing,
+      moving: this.moving,
+    });
+  }
+
   // --- döngü -------------------------------------------------------------------
 
   private loop(t: number): void {
@@ -410,6 +489,13 @@ export class WorldScreen extends CaseScreen {
     const ny = this.py + dy * SPEED * dt;
     if (!this.blocked(nx, this.py)) this.px = nx;
     if (!this.blocked(this.px, ny)) this.py = ny;
+
+    // Peer'ları hedeflerine doğru yumuşat (ağ 8 Hz, ekran 60 FPS).
+    for (const peer of this.peers.values()) {
+      const ease = Math.min(1, dt * 12);
+      peer.x += (peer.targetX - peer.x) * ease;
+      peer.y += (peer.targetY - peer.y) * ease;
+    }
 
     let best: HotspotView | null = null;
     let bestDist = REACH;
@@ -486,6 +572,7 @@ export class WorldScreen extends CaseScreen {
       g.globalAlpha = 1;
     }
     for (const h of this.hotspots) this.drawHotspot(g, h, time);
+    this.drawPeers(g);
     this.drawPlayer(g);
     this.drawVignette(g);
     if (this.fade > 0) {
@@ -756,6 +843,60 @@ export class WorldScreen extends CaseScreen {
       g.stroke();
     }
     g.globalAlpha = 1;
+  }
+
+  /** Aynı mekândaki çevrimiçi dedektifler — hue tonlu sprite + isim etiketi. */
+  private drawPeers(g: CanvasRenderingContext2D): void {
+    const now = performance.now();
+    let visible = 0;
+    for (const peer of this.peers.values()) {
+      if (peer.loc !== this.sceneData?.locationId) continue;
+      visible += 1;
+      const cx = peer.x * TILE;
+      const cy = peer.y * TILE;
+      // Menüde/sorguda olan (presence göndermeyen) oyuncu soluklaşır.
+      const stale = now - peer.lastSeen > PEER_STALE_MS;
+      g.globalAlpha = stale ? 0.45 : 1;
+
+      g.fillStyle = 'rgba(0,0,0,0.4)';
+      g.beginPath();
+      g.ellipse(cx, cy + 11, 12, 5, 0, 0, Math.PI * 2);
+      g.fill();
+
+      const sprite = this.assets?.actor(peer.hue);
+      if (sprite) {
+        g.save();
+        g.translate(cx, cy);
+        g.rotate(peer.facing - Math.PI / 2);
+        g.drawImage(sprite, -24, -24, 48, 48);
+        g.restore();
+      } else {
+        g.fillStyle = `hsl(${peer.hue} 38% 38%)`;
+        g.beginPath();
+        g.arc(cx, cy, 12, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = `hsl(${peer.hue} 42% 18%)`;
+        g.lineWidth = 2;
+        g.stroke();
+      }
+
+      // İsim etiketi
+      g.font = '600 10px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      const w = g.measureText(peer.name).width + 12;
+      g.fillStyle = 'rgba(15,12,10,0.78)';
+      g.beginPath();
+      g.roundRect(cx - w / 2, cy - 34, w, 15, 7);
+      g.fill();
+      g.fillStyle = `hsl(${peer.hue} 45% 72%)`;
+      g.fillText(peer.name, cx, cy - 26);
+      g.globalAlpha = 1;
+    }
+    if (visible !== this.visiblePeerCount) {
+      this.visiblePeerCount = visible;
+      this.stage.dataset.peers = String(visible);
+    }
   }
 
   private drawPlayer(g: CanvasRenderingContext2D): void {

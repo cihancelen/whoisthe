@@ -100,8 +100,6 @@ ve formül ileride değişse bile eski kayıtların rütbesi tarihsel olarak kor
 
 ## 10. Bilinçli ertelemeler
 
-- Dünya sahnesinde diğer oyuncuların konumu (presence kanalı — aksiyon
-  log'unu şişirmemek için state dışında tutulacak)
 - Kopan çevrimiçi bağlantıda yeniden bağlanma; relay deploy'u
 - Sıra tabanlı local multiplayer UI (aksiyonlarda `by: playerId` alanı hazır)
 - Ses/müzik, nihai el yapımı görsel assetler

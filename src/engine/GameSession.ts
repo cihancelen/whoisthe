@@ -21,7 +21,7 @@ export class GameSession {
     public readonly caseData: CaseData,
     public readonly dialogues: Map<string, DialogueData>,
     initialState: CaseRuntimeState,
-    private readonly transport: Transport,
+    public readonly transport: Transport,
     private readonly save: SaveSystem,
   ) {
     this.store = new CaseStore(caseData, initialState);
