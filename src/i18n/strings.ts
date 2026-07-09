@@ -139,7 +139,9 @@ const tr: Dict = {
   'mp.roomBadge': 'ODA {code}',
   'mp.playerJoined': '{name} soruşturmaya katıldı',
   'mp.playerLeft': '{name} ayrıldı',
-  'mp.disconnected': 'Bağlantı koptu — oturum kapatıldı.',
+  'mp.reconnecting': 'Bağlantı koptu — yeniden bağlanılıyor…',
+  'mp.reconnected': 'Yeniden bağlandı.',
+  'mp.disconnected': 'Bağlantı kurulamadı — oturum kapatıldı.',
   'mp.errConnect': 'Sunucuya bağlanılamadı. Relay çalışıyor mu?',
   'mp.errRoomNotFound': 'Oda bulunamadı. Kodu kontrol et.',
 
@@ -329,7 +331,9 @@ const en: Dict = {
   'mp.roomBadge': 'ROOM {code}',
   'mp.playerJoined': '{name} joined the investigation',
   'mp.playerLeft': '{name} left',
-  'mp.disconnected': 'Connection lost — session closed.',
+  'mp.reconnecting': 'Connection lost — reconnecting…',
+  'mp.reconnected': 'Reconnected.',
+  'mp.disconnected': 'Could not reconnect — session closed.',
   'mp.errConnect': 'Could not reach the server. Is the relay running?',
   'mp.errRoomNotFound': 'Room not found. Check the code.',
 

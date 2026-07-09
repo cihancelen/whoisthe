@@ -62,6 +62,7 @@ wss.on('connection', (ws) => {
         players: new Map([[player.id, player]]),
         clients: new Map([[player.id, ws]]),
         nextIdx: 2,
+        emptyTimer: null,
       };
       rooms.set(code, room);
       send({ t: 'created', code, player });
@@ -76,6 +77,10 @@ wss.on('connection', (ws) => {
         return;
       }
       room = target;
+      if (room.emptyTimer) {
+        clearTimeout(room.emptyTimer);
+        room.emptyTimer = null;
+      }
       const idx = room.nextIdx++;
       player = {
         id: `p${idx}`,
@@ -98,11 +103,34 @@ wss.on('connection', (ws) => {
       return;
     }
 
+    if (msg.t === 'rejoin' && !room) {
+      // Kopan istemci kimliğiyle geri döner; kaçırdığı aksiyonlar `since`
+      // sonrasındaki log dilimiyle tamamlanır (istemci seq sayar).
+      const target = rooms.get(String(msg.code || '').toUpperCase());
+      const existing = target?.players.get(String(msg.playerId || ''));
+      if (!target || !existing) {
+        send({ t: 'error', code: 'room-not-found' });
+        return;
+      }
+      room = target;
+      player = existing;
+      if (room.emptyTimer) {
+        clearTimeout(room.emptyTimer);
+        room.emptyTimer = null;
+      }
+      room.clients.set(player.id, ws);
+      const since = Math.max(0, Number(msg.since) || 0);
+      send({ t: 'rejoined', code: room.code, player, log: room.log.slice(since), seq: room.log.length });
+      broadcast(room, { t: 'player', kind: 'join', player }, player.id);
+      console.log(`[relay] yeniden bağlandı: ${room.code} — ${player.name}`);
+      return;
+    }
+
     if (msg.t === 'action' && room && player && msg.action && typeof msg.action === 'object') {
       // Otoriter sıra: geliş sırası = uygulanma sırası; `by` sunucuda damgalanır.
       const action = { ...msg.action, by: player.id };
       room.log.push(action);
-      broadcast(room, { t: 'action', action });
+      broadcast(room, { t: 'action', action, seq: room.log.length });
       return;
     }
 
@@ -114,12 +142,16 @@ wss.on('connection', (ws) => {
 
   ws.on('close', () => {
     if (!room || !player) return;
-    room.clients.delete(player.id);
-    room.players.delete(player.id);
+    // Yalnızca soketi düşür; oyuncu kimliği rejoin için odada kalır.
+    if (room.clients.get(player.id) === ws) room.clients.delete(player.id);
     broadcast(room, { t: 'player', kind: 'leave', player });
     if (room.clients.size === 0) {
-      rooms.delete(room.code);
-      console.log(`[relay] oda kapandı: ${room.code}`);
+      // Anında silme yok: kısa kesintide oda (ve log) rejoin'i bekler.
+      const r = room;
+      r.emptyTimer = setTimeout(() => {
+        rooms.delete(r.code);
+        console.log(`[relay] oda kapandı: ${r.code}`);
+      }, 60_000);
     }
   });
 });

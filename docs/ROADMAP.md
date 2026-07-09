@@ -34,8 +34,14 @@ toast'ları var. Duman testi: `scripts/mp-smoke.mjs` (iki tarayıcı, çift yön
 yumuşatılır, hue tonlu sprite + isim etiketiyle çizilir; sekmeye geçen oyuncu
 soluklaşır, ayrılan silinir. Sprite'lar hue bazında talep üzerine üretilir.
 
-**Kalanlar:** kopan bağlantıda yeniden bağlanma, relay'in internete açılması
-(deploy), sıra tabanlı local multiplayer UI.
+**Reconnect tamamlandı (main):** beklenmeyen kopuşta üstel bekleme ile aynı
+kimlikle odaya dönülür; istemci uyguladığı aksiyon sayısını (seq) izler,
+sunucu yalnızca kaçırılan log dilimini yollar — state kaybı olmaz. Boşalan
+oda 60 sn rejoin bekler; denemeler tükenirse oturum güvenle kapanır.
+Durum toast'ları: "yeniden bağlanılıyor… / yeniden bağlandı".
+
+**Kalanlar:** relay'in internete açılması (deploy), sıra tabanlı local
+multiplayer UI.
 
 ### Faz 5 — AI destekli NPC
 DialogueNode sözleşmesini üreten kaynak entegrasyonu (üretilmiş diyalog düğümleri,

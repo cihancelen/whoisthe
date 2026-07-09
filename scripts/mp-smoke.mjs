@@ -116,8 +116,34 @@ try {
 } catch { errors.push('B→A senkron: not hostta görünmedi'); }
 await a.screenshot({ path: SHOTS + 'mp4-host-notebook.png' });
 
-// --- Katılım toast'ı hostta göründü mü? (players event) ---
-console.log(JSON.stringify({ code, joinBadge, peerVisible, pillOnGuest, noteOnHost, errors }, null, 2));
+// --- Reconnect: B'nin soketi düşer, o sırada A aksiyon üretir,
+// --- B geri bağlanınca kaçırdığı aksiyonu log diliminden almalı ---
+await b.evaluate(() => window.__cfNet.simulateDrop());
+await sleep(200);
+await clickText(a, '.case-nav__tab', 'Defter');
+await a.waitForSelector('.notebook-input', { timeout: 5000 });
+await a.type('.notebook-input', 'kopukken-yazildi');
+await clickText(a, '.btn--primary', 'Ekle');
+
+let reconnected = false;
+let missedNoteOnGuest = false;
+try {
+  // İlk deneme ~800ms sonra; toast 'Yeniden bağlandı' düşer
+  await b.waitForFunction(
+    () => document.body.textContent.includes('Yeniden bağlandı'),
+    { polling: 200, timeout: 10000 },
+  );
+  reconnected = true;
+  await clickText(b, '.case-nav__tab', 'Defter');
+  await b.waitForFunction(
+    () => [...document.querySelectorAll('.note-card__text')].some((t) => t.value.includes('kopukken-yazildi')),
+    { polling: 250, timeout: 6000 },
+  );
+  missedNoteOnGuest = true;
+} catch { errors.push('reconnect: yeniden bağlanma ya da kaçan aksiyon senkronu başarısız'); }
+await b.screenshot({ path: SHOTS + 'mp5-reconnected.png' });
+
+console.log(JSON.stringify({ code, joinBadge, peerVisible, pillOnGuest, noteOnHost, reconnected, missedNoteOnGuest, errors }, null, 2));
 
 await browser.close();
 relay.kill();

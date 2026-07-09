@@ -100,7 +100,8 @@ ve formül ileride değişse bile eski kayıtların rütbesi tarihsel olarak kor
 
 ## 10. Bilinçli ertelemeler
 
-- Kopan çevrimiçi bağlantıda yeniden bağlanma; relay deploy'u
+- Relay deploy'u (yerelde `npm run relay`; internete açmak = herhangi bir
+  Node host + `?relay=wss://…`)
 - Sıra tabanlı local multiplayer UI (aksiyonlarda `by: playerId` alanı hazır)
 - Ses/müzik, nihai el yapımı görsel assetler
 

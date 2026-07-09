@@ -80,11 +80,16 @@ function boot(): void {
         opts.online.transport.onPlayer((kind, player) => {
           toasts.show(i18n.t(kind === 'join' ? 'mp.playerJoined' : 'mp.playerLeft', { name: player.name }), 'users');
         });
+        opts.online.transport.onStatus((status) => {
+          toasts.show(i18n.t(status === 'reconnecting' ? 'mp.reconnecting' : 'mp.reconnected'), 'wifi');
+        });
         opts.online.transport.onClose(() => {
           toasts.show(i18n.t('mp.disconnected'), 'wifi');
           ctx.endSession();
           screens.navigate('main-menu');
         });
+        // Test/teşhis kancası: konsoldan bağlantıya erişim (simulateDrop vb.)
+        (window as unknown as { __cfNet?: unknown }).__cfNet = opts.online.transport;
       }
 
       // Motor olaylarını oyuncu bildirimine çevir — UI ekranlarından bağımsız.
